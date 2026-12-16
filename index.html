@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07111f">
+<title>phishguard.ai — Pause before you click</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ================= ITC Garamond (hero title style from left phone) ================= */
+@font-face{
+  font-family:'ITC Garamond Std Narrow';
+  src:url('https://res.cloudinary.com/dgupuutfn/raw/upload/v1783596334/ITCGaramondStd-LtNarrow_i2zcip.woff2') format('woff2'),
+      url('https://res.cloudinary.com/dgupuutfn/raw/upload/v1783596334/ITCGaramondStd-LtNarrow_soc5vc.woff') format('woff');
+  font-weight:300;font-style:normal;font-display:swap;
+}
+@font-face{
+  font-family:'ITC Garamond Std Narrow';
+  src:url('https://res.cloudinary.com/dgupuutfn/raw/upload/v1783596334/ITCGaramondStd-BkNarrow_xjfoc0.woff2') format('woff2'),
+      url('https://res.cloudinary.com/dgupuutfn/raw/upload/v1783596334/ITCGaramondStd-BkNarrow_wfoxm1.woff') format('woff');
+  font-weight:400;font-style:normal;font-display:swap;
+}
+@font-face{
+  font-family:'ITC Garamond Std Narrow';
+  src:url('https://res.cloudinary.com/dgupuutfn/raw/upload/v1783596334/ITCGaramondStd-BkNarrowIta_hiy9ld.woff2') format('woff2'),
+      url('https://res.cloudinary.com/dgupuutfn/raw/upload/v1783596334/ITCGaramondStd-BkNarrowIta_rlarxo.woff') format('woff');
+  font-weight:400;font-style:italic;font-display:swap;
+}
+
+/* ================= Theme tokens (PhishGuard palette) ================= */
+:root{
+  --bg:#07111f;
+  --bg-2:#0a1727;
+  --panel:rgba(13,26,44,.72);
+  --panel-solid:#0d1a2c;
+  --line:rgba(148,180,220,.14);
+  --line-strong:rgba(148,180,220,.24);
+  --text:#e8f0fa;
+  --muted:rgba(214,230,248,.62);
+  --faint:rgba(214,230,248,.42);
+  --accent:#4dd6a4;
+  --accent-2:#58b6ff;
+  --warn:#ffb35c;
+  --danger:#ff6b7a;
+  --glow:rgba(77,214,164,.18);
+}
+[data-theme="light"]{
+  --bg:#eef3f9;
+  --bg-2:#e4ecf5;
+  --panel:rgba(255,255,255,.8);
+  --panel-solid:#ffffff;
+  --line:rgba(9,30,55,.12);
+  --line-strong:rgba(9,30,55,.2);
+  --text:#0b1d33;
+  --muted:rgba(11,29,51,.66);
+  --faint:rgba(11,29,51,.45);
+  --glow:rgba(23,140,105,.12);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'DM Sans',system-ui,sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+  transition:background .4s ease,color .4s ease;
+}
+
+/* ================= Full-screen motion background (left phone theme, no device frame) ================= */
+.bg-stage{
+  position:fixed;inset:0;z-index:0;overflow:hidden;
+  pointer-events:none;
+  background:#02040c;
+}
+.bg-stage video{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center 48%;
+  z-index:0;
+}
+/* full-viewport version of the phone's bottom 46% fade + extra bottom scrim for content legibility */
+.bg-fade{
+  position:absolute;inset:0;z-index:1;
+  background:
+    linear-gradient(to bottom,
+      rgba(2,4,12,.42) 0%, rgba(2,4,12,.10) 16%, rgba(2,4,12,0) 30%,
+      rgba(2,4,12,0) 54%, rgba(2,4,12,.35) 70%, rgba(2,4,12,.72) 100%),
+    linear-gradient(to right, rgba(2,4,12,.42) 0%, rgba(2,4,12,0) 38%);
+}
+/* ambient glows in app accent colors, over the video */
+.bg-glow{
+  position:absolute;border-radius:50%;filter:blur(110px);z-index:2;pointer-events:none;
+}
+.bg-glow.one{width:620px;height:620px;top:-180px;left:-140px;background:rgba(88,182,255,.16)}
+.bg-glow.two{width:540px;height:540px;bottom:-160px;right:-120px;background:rgba(77,214,164,.15)}
+.bg-grain{
+  position:absolute;inset:0;z-index:3;opacity:.05;mix-blend-mode:overlay;
+  background-image:radial-gradient(rgba(255,255,255,.7) .5px, transparent .5px);
+  background-size:3px 3px;
+}
+
+/* ================= Gated entrance animations (same gate as phone version) ================= */
+@keyframes zeBgSettle{from{transform:scale(1.12);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes zeRise{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.ze-anim{
+  animation-duration:.9s;animation-fill-mode:both;
+  animation-timing-function:cubic-bezier(.16,1,.3,1);
+  animation-play-state:paused;
+}
+.ze-ready .ze-anim{animation-play-state:running}
+.ze-bg-settle{animation-name:zeBgSettle;animation-duration:1.7s}
+.ze-rise{animation-name:zeRise}
+.ze-d0{animation-delay:0s}
+.ze-d620{animation-delay:.62s}
+.ze-d780{animation-delay:.78s}
+@media (prefers-reduced-motion: reduce){
+  .ze-anim,.ze-ready .ze-anim{animation:none!important}
+}
+
+/* ================= App content ================= */
+main,.topbar,.footer{position:relative;z-index:5}
+.topbar{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;gap:26px;
+  padding:16px 34px;
+  background:color-mix(in srgb,var(--bg) 68%,transparent);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.brand{
+  display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);
+  font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:18px;letter-spacing:.2px;
+}
+.brand-mark{
+  width:32px;height:32px;display:grid;place-items:center;border-radius:9px;
+  background:linear-gradient(135deg,rgba(77,214,164,.2),rgba(88,182,255,.2));
+  border:1px solid var(--line-strong);
+}
+.brand-mark svg{width:18px;height:18px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.brand-ai{color:var(--accent)}
+.top-nav{display:flex;align-items:center;gap:22px;margin-left:8px}
+.top-nav a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:500}
+.top-nav a:hover{color:var(--text)}
+.privacy-pill{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:12px;font-weight:600;color:var(--accent);
+  border:1px solid rgba(77,214,164,.35);border-radius:100px;padding:5px 12px;
+}
+.privacy-pill span{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.theme-toggle{
+  margin-left:auto;display:inline-flex;align-items:center;gap:8px;
+  background:transparent;border:1px solid var(--line-strong);border-radius:100px;
+  color:var(--muted);font:600 12.5px 'DM Sans',sans-serif;padding:8px 14px;cursor:pointer;
+}
+.theme-toggle:hover{color:var(--text);border-color:var(--accent)}
+.theme-toggle svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+[data-theme="light"] .theme-icon-moon{display:none}
+[data-theme="dark"] .theme-icon-sun,body:not([data-theme="light"]) .theme-icon-moon{display:none}
+.github-link{
+  color:var(--text);text-decoration:none;font-size:13.5px;font-weight:600;
+  border:1px solid var(--line-strong);border-radius:100px;padding:8px 15px;
+  background:var(--panel);transition:border-color .2s;
+}
+.github-link:hover{border-color:var(--accent)}
+
+main{max-width:1180px;margin:0 auto;padding:0 30px}
+
+/* Hero: cinematic title treatment from the left phone, used for the H1 area */
+.hero{
+  display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;
+  padding:96px 0 56px;
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:10px;
+  font:600 11.5px 'Space Grotesk',sans-serif;letter-spacing:2.2px;color:var(--accent);
+}
+.eyebrow-pulse{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+.eyebrow-line{width:36px;height:1px;background:var(--line-strong)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 var(--glow)}50%{box-shadow:0 0 0 7px transparent}}
+h1{
+  /* left-phone title typography */
+  font-family:'ITC Garamond Std Narrow','Space Grotesk',serif;
+  font-weight:300;
+  font-size:clamp(48px,6.6vw,84px);
+  line-height:1.03;
+  letter-spacing:.2px;
+  color:#fff;
+  margin:18px 0 18px;
+  text-shadow:0 0 34px rgba(255,255,255,.22), 0 1px 2px rgba(0,0,0,.35);
+}
+[data-theme="light"] h1{color:#0b1d33;text-shadow:0 0 34px rgba(255,255,255,.4)}
+h1 em{
+  font-style:italic;font-weight:400;
+  /* the phone's italic "your places" glow, retinted teal→cyan */
+  text-shadow:0 0 10px rgba(200,255,235,.55), 0 0 20px rgba(150,230,255,.45), 0 0 40px rgba(88,182,255,.32);
+}
+.gradient-text{
+  background:linear-gradient(100deg,var(--accent) 10%,var(--accent-2) 90%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:none;
+}
+.hero-lede{color:var(--muted);font-size:17px;line-height:1.65;max-width:520px}
+.hero-points{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.hero-points span{
+  display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--muted);
+  border:1px solid var(--line);border-radius:100px;padding:8px 14px;background:var(--panel);
+  backdrop-filter:blur(8px);
+}
+.hero-points svg{width:14px;height:14px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round}
+
+.hero-art{position:relative;height:380px}
+.orbit{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:1px dashed var(--line-strong);border-radius:50%}
+.orbit-outer{width:340px;height:340px;animation:spin 40s linear infinite}
+.orbit-inner{width:240px;height:240px;animation:spin 28s linear infinite reverse}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.orbit-dot{position:absolute;top:50%;left:50%;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+.dot-one{transform:translate(-170px,-50%);box-shadow:0 0 14px var(--accent)}
+.dot-two{transform:translate(120px,-104px);background:var(--accent-2);box-shadow:0 0 14px var(--accent-2)}
+.dot-three{transform:translate(96px,110px);background:var(--warn);box-shadow:0 0 14px var(--warn)}
+.shield-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:230px;height:230px;border-radius:50%;background:var(--glow);filter:blur(48px)}
+.shield{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:150px}
+.shield svg{width:100%;display:block;filter:drop-shadow(0 10px 30px rgba(77,214,164,.25))}
+.shield-outline{fill:var(--panel-solid);stroke:var(--accent);stroke-width:2.4}
+.shield-check{fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.art-label{
+  position:absolute;display:inline-flex;align-items:center;gap:8px;
+  font:600 11px 'Space Grotesk',sans-serif;letter-spacing:1.6px;color:var(--muted);
+  border:1px solid var(--line-strong);background:var(--panel);backdrop-filter:blur(8px);
+  padding:8px 13px;border-radius:100px;
+}
+.label-top{top:36px;left:8%}
+.label-bottom{bottom:44px;right:4%}
+.label-dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.label-lock{color:var(--accent-2)}
+.scan-spark{position:absolute;width:9px;height:9px;border-radius:3px;background:var(--accent-2);opacity:.85}
+.spark-one{top:18%;right:12%;transform:rotate(20deg)}
+.spark-two{bottom:16%;left:16%;transform:rotate(-14deg);background:var(--accent)}
+
+.scanner-panel{
+  background:var(--panel);backdrop-filter:blur(16px);
+  border:1px solid var(--line-strong);border-radius:22px;
+  padding:30px;margin-bottom:26px;scroll-margin-top:90px;
+}
+.panel-topline{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+.panel-heading{display:flex;align-items:center;gap:14px}
+.panel-icon{
+  width:42px;height:42px;display:grid;place-items:center;border-radius:12px;
+  background:linear-gradient(135deg,rgba(77,214,164,.16),rgba(88,182,255,.16));
+  border:1px solid var(--line-strong);
+}
+.panel-icon svg{width:20px;height:20px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round}
+.panel-kicker{font:600 11px 'Space Grotesk',sans-serif;letter-spacing:2px;color:var(--faint)}
+.panel-heading h2{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:600}
+.scan-status{
+  display:inline-flex;align-items:center;gap:8px;font:600 11.5px 'Space Grotesk',sans-serif;
+  letter-spacing:1.6px;color:var(--accent);border:1px solid rgba(77,214,164,.3);
+  border-radius:100px;padding:7px 13px;
+}
+.status-pulse{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+.url-input-wrap{
+  display:flex;align-items:center;gap:12px;
+  border:1px solid var(--line-strong);border-radius:16px;background:var(--panel-solid);
+  padding:8px 8px 8px 18px;transition:border-color .2s,box-shadow .2s;
+}
+.url-input-wrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--glow)}
+.input-link-icon{color:var(--accent);font-size:16px}
+#url-input{
+  flex:1;border:none;outline:none;background:transparent;color:var(--text);
+  font:500 15.5px 'DM Sans',sans-serif;min-width:120px;
+}
+#url-input::placeholder{color:var(--faint)}
+.scan-button{
+  display:inline-flex;align-items:center;gap:9px;cursor:pointer;border:none;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#04121f;
+  font:700 14.5px 'Space Grotesk',sans-serif;padding:13px 22px;border-radius:12px;
+  transition:transform .15s,box-shadow .2s;box-shadow:0 6px 20px rgba(77,214,164,.25);
+}
+.scan-button:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(77,214,164,.34)}
+.form-footer{display:flex;align-items:center;gap:18px;margin-top:14px;flex-wrap:wrap;font-size:12.5px;color:var(--faint)}
+.example-link{
+  background:none;border:none;color:var(--accent-2);cursor:pointer;font:inherit;
+  text-decoration:underline;text-underline-offset:3px;
+}
+.input-error{color:var(--danger);font-weight:600}
+.privacy-note{display:inline-flex;align-items:center;gap:7px;margin-left:auto}
+.privacy-note svg{width:14px;height:14px;stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round}
+
+.result-card{
+  margin-top:24px;border:1px solid var(--line-strong);border-radius:18px;
+  background:var(--panel-solid);padding:26px;
+}
+.result-main{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.result-symbol{
+  width:60px;height:60px;flex:0 0 auto;display:grid;place-items:center;border-radius:16px;
+  font-size:28px;font-weight:700;font-family:'Space Grotesk',sans-serif;
+}
+.result-symbol.ok{background:rgba(77,214,164,.14);color:var(--accent);border:1px solid rgba(77,214,164,.4)}
+.result-symbol.warn{background:rgba(255,179,92,.14);color:var(--warn);border:1px solid rgba(255,179,92,.4)}
+.result-symbol.bad{background:rgba(255,107,122,.14);color:var(--danger);border:1px solid rgba(255,107,122,.4)}
+.result-copy{flex:1;min-width:220px}
+.result-kicker{font:600 11px 'Space Grotesk',sans-serif;letter-spacing:2px;color:var(--faint)}
+.result-copy h3{font-family:'Space Grotesk',sans-serif;font-size:20px;margin:5px 0 6px}
+.result-copy p{color:var(--muted);font-size:14.5px;line-height:1.6}
+.risk-meter{width:230px}
+.risk-value{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:26px}
+.risk-value small{font-size:13px;color:var(--faint);font-weight:500}
+.risk-track{height:8px;border-radius:100px;background:var(--bg-2);border:1px solid var(--line);overflow:hidden;margin:7px 0 5px}
+.risk-track span{display:block;height:100%;width:0;border-radius:100px;background:linear-gradient(90deg,var(--accent),var(--warn) 60%,var(--danger));transition:width .8s cubic-bezier(.16,1,.3,1)}
+.risk-caption{font-size:11.5px;color:var(--faint);letter-spacing:.6px}
+.result-details{margin-top:20px;border-top:1px solid var(--line);padding-top:18px}
+.checked-url{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:14px}
+.checked-url span{font:600 10.5px 'Space Grotesk',sans-serif;letter-spacing:1.6px;color:var(--faint)}
+.checked-url code{font-size:13px;color:var(--accent-2);word-break:break-all}
+.signals{display:flex;flex-direction:column;gap:8px}
+.signal{
+  display:flex;gap:11px;align-items:flex-start;padding:11px 14px;border-radius:12px;
+  border:1px solid var(--line);background:var(--bg-2);font-size:13.5px;line-height:1.5;
+}
+.signal .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto;margin-top:5px}
+.signal.good .dot{background:var(--accent)}
+.signal.info .dot{background:var(--accent-2)}
+.signal.warn .dot{background:var(--warn)}
+.signal.bad .dot{background:var(--danger)}
+.signal strong{font-weight:700}
+.age-content-warning{
+  margin-top:18px;padding:16px 18px;border-radius:14px;
+  background:rgba(255,107,122,.09);border:1px solid rgba(255,107,122,.35);
+}
+.age-content-warning strong{color:var(--danger)}
+.age-content-warning p{color:var(--muted);font-size:13px;margin-top:5px;line-height:1.55}
+.problem-summary,.ownership-summary,.url-details{
+  margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:16px 18px;background:var(--bg-2);
+}
+.problem-summary-heading{display:flex;gap:13px;align-items:flex-start}
+.problem-summary-icon{
+  width:30px;height:30px;flex:0 0 auto;display:grid;place-items:center;border-radius:9px;
+  font-weight:800;background:rgba(255,179,92,.14);color:var(--warn);border:1px solid rgba(255,179,92,.4);
+}
+.problem-summary h4,.url-details h4{font-family:'Space Grotesk',sans-serif;font-size:15.5px;margin-bottom:4px}
+.problem-summary p,.ownership-summary p,.url-details p{color:var(--muted);font-size:13px;line-height:1.55}
+.problem-list{margin-top:12px;display:flex;flex-direction:column;gap:7px;list-style:none}
+.problem-list li{
+  font-size:13px;color:var(--muted);padding:9px 12px;border-radius:10px;
+  border:1px solid var(--line);background:var(--panel-solid);
+}
+.ownership-label{font:600 10.5px 'Space Grotesk',sans-serif;letter-spacing:1.8px;color:var(--faint);display:block;margin-bottom:4px}
+.ownership-summary strong{font-size:14px}
+.ownership-summary p{margin-top:7px}
+.url-details-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px}
+.url-details-grid div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel-solid)}
+.url-details-grid dt{font:600 10px 'Space Grotesk',sans-serif;letter-spacing:1.4px;color:var(--faint);margin-bottom:4px}
+.url-details-grid dd{font-size:12.5px;word-break:break-all}
+.demo-disclaimer{margin-top:16px;font-size:12px;color:var(--faint);line-height:1.6}
+.official-suggestion{
+  margin-top:16px;display:flex;gap:13px;padding:16px 18px;border-radius:14px;
+  background:rgba(88,182,255,.08);border:1px solid rgba(88,182,255,.35);
+}
+.suggestion-icon{color:var(--accent-2);font-size:17px}
+.suggestion-kicker{font:600 10.5px 'Space Grotesk',sans-serif;letter-spacing:1.8px;color:var(--faint)}
+.official-suggestion h5{font-family:'Space Grotesk',sans-serif;font-size:14.5px;margin:4px 0 4px}
+.official-suggestion p{color:var(--muted);font-size:13px}
+.official-suggestion a{color:var(--accent-2);font-size:13px;font-weight:600;margin-top:6px;display:inline-block}
+.risk-report{margin-top:18px;border:1px solid var(--line);border-radius:14px;background:var(--bg-2)}
+.risk-report summary{
+  list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:14px;
+  padding:16px 18px;align-items:center;
+}
+.risk-report summary::-webkit-details-marker{display:none}
+.risk-report summary strong{font-family:'Space Grotesk',sans-serif;font-size:14.5px;display:block}
+.risk-report summary small{color:var(--faint);font-size:12px}
+.report-chevron{color:var(--faint);transition:transform .25s}
+.risk-report[open] .report-chevron{transform:rotate(180deg)}
+.report-content{padding:16px 18px 20px;border-top:1px solid var(--line);margin-top:2px}
+.report-kicker{font:600 10.5px 'Space Grotesk',sans-serif;letter-spacing:1.8px;color:var(--faint)}
+.report-heading h4{font-family:'Space Grotesk',sans-serif;font-size:16.5px;margin:5px 0}
+.report-heading p{color:var(--muted);font-size:13.5px;margin-top:4px}
+.download-report{
+  align-self:flex-start;display:inline-flex;gap:8px;align-items:center;margin-top:14px;
+  border:1px solid var(--line-strong);background:transparent;color:var(--text);
+  font:600 12.5px 'DM Sans',sans-serif;padding:9px 15px;border-radius:10px;cursor:pointer;
+}
+.download-report:hover{border-color:var(--accent);color:var(--accent)}
+.score-guide{margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.score-guide strong{font-size:13.5px}
+.score-guide p{color:var(--muted);font-size:13px;margin-top:5px;line-height:1.55}
+.score-bands{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:11.5px;font-weight:600}
+.score-bands span{border-radius:100px;padding:5px 11px;border:1px solid var(--line)}
+.band-low{color:var(--accent);border-color:rgba(77,214,164,.4)!important}
+.band-mid{color:var(--warn);border-color:rgba(255,179,92,.4)!important}
+.band-high{color:var(--danger);border-color:rgba(255,107,122,.4)!important}
+.report-content h5{font-family:'Space Grotesk',sans-serif;font-size:14px;margin:18px 0 9px}
+.report-indicators{display:flex;flex-direction:column;gap:7px}
+.report-indicators div{
+  font-size:13px;color:var(--muted);padding:10px 12px;border-radius:10px;
+  border:1px solid var(--line);background:var(--panel-solid);
+}
+.impact-panel,.action-panel{
+  margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:15px 17px;
+}
+.impact-panel h5,.action-panel h5{margin-top:0}
+.impact-panel p,.action-panel p{color:var(--muted);font-size:13px;line-height:1.55}
+.impact-panel ul,.action-panel ul{margin:10px 0 0 18px;display:flex;flex-direction:column;gap:7px}
+.impact-panel li,.action-panel li{color:var(--muted);font-size:13px;line-height:1.55}
+.report-limit{margin-top:16px;font-size:11.5px;color:var(--faint);line-height:1.6}
+
+.trust-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:8px 0 60px}
+.trust-item{
+  display:flex;gap:13px;align-items:flex-start;border:1px solid var(--line);
+  background:var(--panel);backdrop-filter:blur(10px);border-radius:16px;padding:18px;
+}
+.trust-icon{
+  width:38px;height:38px;flex:0 0 auto;display:grid;place-items:center;border-radius:11px;
+  background:rgba(77,214,164,.12);border:1px solid var(--line-strong);
+}
+.trust-icon svg{width:18px;height:18px;stroke:var(--accent);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.trust-item strong{display:block;font-size:14px;margin-bottom:3px}
+.trust-item span:last-child{color:var(--muted);font-size:12.5px;line-height:1.5}
+.trust-item div{display:block}
+.section-heading{text-align:center;max-width:640px;margin:0 auto 40px}
+.section-kicker{font:600 11px 'Space Grotesk',sans-serif;letter-spacing:2.4px;color:var(--accent)}
+.section-heading h2{font-family:'Space Grotesk',sans-serif;font-size:clamp(28px,3.6vw,40px);font-weight:700;margin:14px 0 12px;letter-spacing:-.4px}
+.section-heading p{color:var(--muted);font-size:15px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:70px}
+.step-card{
+  border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(10px);
+  border-radius:18px;padding:24px;transition:transform .2s,border-color .2s;
+}
+.step-card:hover{transform:translateY(-3px);border-color:var(--line-strong)}
+.step-number{font:700 12px 'Space Grotesk',sans-serif;letter-spacing:2px;color:var(--accent)}
+.step-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;margin:14px 0 12px;background:var(--bg-2);border:1px solid var(--line)}
+.step-icon svg{width:20px;height:20px;stroke:var(--accent-2);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.step-card h3{font-family:'Space Grotesk',sans-serif;font-size:16.5px;margin-bottom:7px}
+.step-card p{color:var(--muted);font-size:13.5px;line-height:1.6}
+.bottom-callout{
+  position:relative;text-align:center;border:1px solid var(--line-strong);border-radius:24px;
+  padding:64px 30px;margin-bottom:60px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(77,214,164,.08),rgba(88,182,255,.08) 60%,transparent),var(--panel);
+}
+.callout-orb{
+  position:absolute;top:-90px;left:50%;transform:translateX(-50%);
+  width:320px;height:320px;border-radius:50%;
+  background:radial-gradient(circle,var(--glow),transparent 70%);filter:blur(30px);
+}
+.bottom-callout h2{font-family:'Space Grotesk',sans-serif;font-size:clamp(28px,4vw,44px);font-weight:700;margin:14px 0 22px;letter-spacing:-.4px}
+.callout-link{
+  color:var(--accent);text-decoration:none;font:600 14px 'Space Grotesk',sans-serif;
+  border:1px solid rgba(77,214,164,.4);border-radius:100px;padding:11px 22px;
+  transition:background .2s;
+}
+.callout-link:hover{background:var(--glow)}
+.footer{
+  border-top:1px solid var(--line);padding:22px 34px;display:flex;gap:16px;
+  align-items:center;justify-content:space-between;flex-wrap:wrap;
+  font-size:12.5px;color:var(--faint);
+}
+.footer-brand{font-size:15px}
+.footer a{color:var(--muted);text-decoration:none}
+.footer a:hover{color:var(--text)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+
+/* ================= Added project features ================= */
+.feature-section{margin:0 0 72px;scroll-margin-top:96px}
+.feature-panel{border:1px solid var(--line-strong);background:var(--panel);backdrop-filter:blur(14px);border-radius:20px;padding:24px}
+.feature-panel h3{font-family:'Space Grotesk',sans-serif;font-size:19px;margin:8px 0}
+.feature-panel p{color:var(--muted);font-size:13.5px;line-height:1.6}
+.feature-panel-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}
+.feature-panel-top p{font-size:12px}
+.small-action{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--text);font:600 12.5px 'DM Sans',sans-serif;padding:10px 14px;border-radius:10px;cursor:pointer}
+.small-action:hover{border-color:var(--accent);color:var(--accent)}
+.primary-action{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#04121f;border:0}
+.primary-action:hover{color:#04121f;filter:brightness(1.05)}
+.history-list{display:flex;flex-direction:column;gap:9px}
+.history-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:14px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg-2)}
+.history-url{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.history-meta{font-size:11px;color:var(--faint);margin-top:4px}
+.history-score{font:700 13px 'Space Grotesk',sans-serif;white-space:nowrap}
+.history-score.high{color:var(--danger)}.history-score.medium{color:var(--warn)}.history-score.low{color:var(--accent)}
+.empty-state{padding:18px;border:1px dashed var(--line-strong);border-radius:12px;text-align:center}
+.tools-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+.qr-panel input[type=file]{display:block;max-width:100%;margin:8px 0 12px;color:var(--muted);font:12px 'DM Sans',sans-serif}
+.upload-label,.form-label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-top:16px}
+.plain-input{width:100%;margin:7px 0 12px;padding:12px 13px;border:1px solid var(--line-strong);border-radius:10px;background:var(--panel-solid);color:var(--text);font:13px 'DM Sans',sans-serif;outline:none}
+.plain-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
+.inline-status{margin:10px 0 12px;min-height:20px}
+.tip-panel{position:relative;overflow:hidden;min-height:300px;background:linear-gradient(145deg,rgba(77,214,164,.09),rgba(88,182,255,.07)),var(--panel)}
+.tip-symbol{font-size:40px;color:var(--accent);margin:18px 0 4px;text-shadow:0 0 24px var(--glow)}
+.tip-date{display:inline-block;margin-top:18px;color:var(--faint);font:600 10px 'Space Grotesk',sans-serif;letter-spacing:1.4px}
+.quiz-panel{max-width:850px;margin:0 auto}
+.quiz-question{padding:16px 0;border-bottom:1px solid var(--line)}
+.quiz-question h3{font-size:15px;margin:0 0 12px}
+.quiz-question label{display:flex;align-items:flex-start;gap:9px;padding:8px 10px;margin:5px 0;border:1px solid var(--line);border-radius:9px;color:var(--muted);font-size:13px;cursor:pointer}
+.quiz-question label:has(input:checked){border-color:var(--accent);background:var(--glow)}
+.quiz-question input{margin-top:2px;accent-color:var(--accent)}
+.quiz-feedback{min-height:0;margin-top:8px}.quiz-feedback:empty{display:none}
+.quiz-feedback.correct{color:var(--accent)}.quiz-feedback.incorrect{color:var(--warn)}
+.quiz-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.quiz-actions strong{color:var(--accent);font:600 13px 'Space Grotesk',sans-serif}
+.brand-comparison{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:center;margin-top:14px;padding:15px 17px;border:1px solid rgba(255,179,92,.32);background:rgba(255,179,92,.06);border-radius:14px}
+.brand-comparison div:last-child strong,.brand-comparison div:first-child strong{display:block;overflow-wrap:anywhere;font-size:13px}
+.compare-arrow{font-size:22px;color:var(--warn)}
+.coach-box{margin-top:16px;padding:17px 18px;border:1px solid rgba(77,214,164,.3);border-radius:14px;background:rgba(77,214,164,.06)}
+.coach-heading{display:flex;align-items:center;gap:11px;margin-bottom:9px}
+.coach-heading h4{font:600 15px 'Space Grotesk',sans-serif;margin-top:3px}
+.coach-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(77,214,164,.13);color:var(--accent);font-size:18px}
+.coach-box p{font-size:13px;color:var(--muted);line-height:1.6}
+.coach-box .coach-tip{margin-top:9px;color:var(--text);font-weight:600}
+@media(max-width:900px){.tools-grid{grid-template-columns:1fr}.history-row{grid-template-columns:minmax(0,1fr) auto}.history-row .rescan-history{grid-column:1/-1;justify-self:start}}
+@media(max-width:600px){.feature-panel{padding:18px}.feature-panel-top{align-items:flex-start}.brand-comparison{grid-template-columns:1fr}.compare-arrow{transform:rotate(90deg);justify-self:start}.history-row{grid-template-columns:1fr}.history-row .history-score{justify-self:start}.quiz-actions{align-items:flex-start}}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;padding-top:56px}
+  .hero-art{display:none}
+  .top-nav{display:none}
+}
+</style>
+</head>
+<body>
+
+  <!-- ============ FULL-SCREEN MOTION BACKGROUND — left phone theme, no device frame ============ -->
+  <div class="bg-stage" aria-hidden="true">
+    <video class="ze-anim ze-bg-settle ze-d0"
+      src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260710_114906_ad7cee37-9e56-434f-99bc-92d5bdc4f9fe.mp4"
+      autoplay loop muted playsinline></video>
+    <div class="bg-fade"></div>
+    <div class="bg-glow one"></div>
+    <div class="bg-glow two"></div>
+    <div class="bg-grain"></div>
+  </div>
+
+  <!-- ============ PhishGuard app (fully working) ============ -->
+  <header class="topbar">
+    <a class="brand" href="#scanner" aria-label="PhishGuard home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path d="M16 3 27 7v8c0 7.3-4.6 12.1-11 14C9.6 27.1 5 22.3 5 15V7l11-4Z"/><path d="m11.5 16 3 3 6-7"/></svg>
+      </span>
+      <span>phishguard<span class="brand-ai">.ai</span></span>
+    </a>
+    <nav class="top-nav" aria-label="Main navigation">
+      <a href="#scanner">Scanner</a>
+      <a href="#history">History</a>
+      <a href="#learn">Learn</a>
+      <a href="#quiz">Quiz</a>
+      <span class="privacy-pill"><span></span> Private by design</span>
+    </nav>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="false">
+      <svg class="theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+      <svg class="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5a8.6 8.6 0 1 0 12 12Z"/></svg>
+      <span class="theme-toggle-label">Light mode</span>
+    </button>
+    <a class="github-link" href="#scanner">Try the scanner <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main>
+    <section class="hero" id="scanner">
+      <div class="hero-copy ze-anim ze-rise ze-d620">
+        <div class="eyebrow"><span class="eyebrow-pulse"></span> URL THREAT ANALYSIS <span class="eyebrow-line"></span> 01 / 03</div>
+        <h1>Pause before<br>you <em>click.</em></h1>
+        <p class="hero-lede">A suspicious link can look convincing. Check its URL structure for common warning signs — without opening the website.</p>
+        <div class="hero-points">
+          <span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7"/></svg> URL-only analysis</span>
+          <span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7"/></svg> No link visits</span>
+          <span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7"/></svg> History stays on this device</span>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="orbit orbit-outer"></div>
+        <div class="orbit orbit-inner"></div>
+        <div class="orbit-dot dot-one"></div>
+        <div class="orbit-dot dot-two"></div>
+        <div class="orbit-dot dot-three"></div>
+        <div class="shield-glow"></div>
+        <div class="shield">
+          <svg viewBox="0 0 120 140"><path class="shield-outline" d="M60 8 105 24v34c0 34-19 57-45 72C34 115 15 92 15 58V24L60 8Z"/><path class="shield-check" d="m39 68 14 14 29-31"/></svg>
+        </div>
+        <div class="art-label label-top"><span class="label-dot green"></span> ANALYSIS READY</div>
+        <div class="art-label label-bottom"><span class="label-lock">⌑</span> URL-ONLY INSPECTION</div>
+        <div class="scan-spark spark-one"></div>
+        <div class="scan-spark spark-two"></div>
+      </div>
+    </section>
+
+    <section class="scanner-panel" aria-labelledby="scanner-title">
+      <div class="panel-topline">
+        <div class="panel-heading">
+          <span class="panel-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M8 11h5M10.5 8.5v5"/></svg>
+          </span>
+          <div>
+            <p class="panel-kicker">QUICK CHECK</p>
+            <h2 id="scanner-title">Scan a link</h2>
+          </div>
+        </div>
+        <div class="scan-status"><span class="status-pulse"></span> READY TO ANALYZE</div>
+      </div>
+      <form id="scan-form" novalidate>
+        <label class="sr-only" for="url-input">Website URL to analyze</label>
+        <div class="url-input-wrap">
+          <span class="input-link-icon" aria-hidden="true">↗</span>
+          <input id="url-input" name="url" type="text" inputmode="url" autocomplete="url" placeholder="Paste a website URL to check..." aria-describedby="input-help input-error">
+          <button type="submit" class="scan-button"><span class="button-label">Analyze URL</span><span class="button-arrow" aria-hidden="true">→</span></button>
+        </div>
+        <div class="form-footer">
+          <span id="input-help">Example: <button type="button" class="example-link" data-example="https://accounts.google.com">https://accounts.google.com</button></span>
+          <span id="input-error" class="input-error" role="alert"></span>
+          <span class="privacy-note"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg> URLs are not sent to a server</span>
+        </div>
+      </form>
+
+      <section class="result-card" id="result-card" aria-live="polite" hidden>
+        <div class="result-main">
+          <div class="result-symbol" id="result-symbol" aria-hidden="true"></div>
+          <div class="result-copy">
+            <span class="result-kicker" id="result-kicker"></span>
+            <h3 id="result-title"></h3>
+            <p id="result-description"></p>
+          </div>
+          <div class="risk-meter">
+            <div class="risk-value"><span id="risk-score">0</span><small>/ 100</small></div>
+            <div class="risk-track"><span id="risk-bar"></span></div>
+            <span class="risk-caption">URL risk indicators</span>
+          </div>
+        </div>
+        <div class="result-details">
+          <div class="checked-url"><span>CHECKED URL</span><code id="checked-url"></code></div>
+          <div class="signals" id="signals"></div>
+        </div>
+        <aside class="age-content-warning" id="age-content-warning" role="alert" hidden>
+          <strong>Possible 18+ content in this URL</strong>
+          <p>If you are under 18, do not open this link. This URL-only clue cannot verify the site's content, age controls, or safety, and it does not affect the URL threat score.</p>
+        </aside>
+        <section class="problem-summary" aria-labelledby="problem-summary-title" aria-live="polite">
+          <div class="problem-summary-heading">
+            <span class="problem-summary-icon" id="problem-summary-icon" aria-hidden="true">!</span>
+            <div>
+              <h4 id="problem-summary-title"></h4>
+              <p id="problem-summary-description"></p>
+            </div>
+          </div>
+          <ul id="problem-list"></ul>
+        </section>
+        <div class="ownership-summary" id="ownership-summary">
+          <div>
+            <span class="ownership-label">GOVERNMENT DOMAIN CHECK</span>
+            <strong id="ownership-status"></strong>
+          </div>
+          <p id="ownership-explanation"></p>
+        </div>
+        <div class="ownership-summary" id="brand-summary">
+          <div>
+            <span class="ownership-label">BRAND DOMAIN CHECK</span>
+            <strong id="brand-status"></strong>
+          </div>
+          <p id="brand-explanation"></p>
+        </div>
+        <div class="brand-comparison" id="brand-comparison" hidden>
+          <div><span class="ownership-label">SCANNED DOMAIN</span><strong id="comp-scanned"></strong></div>
+          <div class="compare-arrow" aria-hidden="true">≠</div>
+          <div><span class="ownership-label">KNOWN OFFICIAL DOMAIN</span><strong id="comp-official"></strong></div>
+        </div>
+        <section class="coach-box" id="coach-box" aria-live="polite">
+          <div class="coach-heading"><span class="coach-icon" aria-hidden="true">✦</span><div><span class="ownership-label">PHISHING AWARENESS COACH</span><h4 id="coach-title">Learn from this scan</h4></div></div>
+          <p id="coach-description"></p>
+          <p class="coach-tip" id="coach-tip"></p>
+        </section>
+        <section class="url-details" aria-labelledby="url-details-title">
+          <div class="url-details-heading">
+            <div>
+              <h4 id="url-details-title">URL components</h4>
+              <p>Query values and fragment contents are hidden; this scan stays in your browser.</p>
+            </div>
+          </div>
+          <dl class="url-details-grid" id="url-details-grid"></dl>
+        </section>
+        <p class="demo-disclaimer">This is a URL-pattern check, not a virus scan or proof that a link is safe, genuine, or privately/government operated. When unsure, don't click.</p>
+        <div class="official-suggestion" id="official-suggestion" aria-live="polite" hidden>
+          <span class="suggestion-icon" aria-hidden="true">↗</span>
+          <div>
+            <span class="suggestion-kicker">SAFER ROUTE</span>
+            <h5 id="official-site-title"></h5>
+            <p id="official-site-message"></p>
+            <a id="official-site-link" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
+          </div>
+        </div>
+        <details class="risk-report" id="risk-report" open>
+          <summary>
+            <span><strong>View full risk report</strong><small>Indicator meanings, possible impacts, and recommended actions</small></span>
+            <span class="report-chevron" aria-hidden="true">⌄</span>
+          </summary>
+          <div class="report-content">
+            <div class="report-heading">
+              <div>
+                <span class="report-kicker">URL ANALYSIS REPORT</span>
+                <h4 id="report-title"></h4>
+                <p id="report-summary"></p>
+                <p id="report-age-status"></p>
+                <p id="report-government-status"></p>
+              </div>
+              <button type="button" class="download-report" id="download-report">Download report <span aria-hidden="true">↓</span></button>
+            </div>
+            <div class="score-guide">
+              <strong>How to read this score</strong>
+              <p id="score-explanation"></p>
+              <div class="score-bands"><span class="band-low">0–19 · Few flags</span><span class="band-mid">20–44 · Caution</span><span class="band-high">45–100 · High caution</span></div>
+            </div>
+            <h5>Detected URL indicators</h5>
+            <div class="report-indicators" id="report-indicators"></div>
+            <div class="impact-panel">
+              <h5>What could be at risk?</h5>
+              <p>A suspicious-looking URL does not harm your device by itself. Risk usually arises if someone opens the destination, enters information, approves a request, or downloads and runs a file. Depending on the site and what a person does, possible impacts include:</p>
+              <ul>
+                <li><strong>Accounts and credentials:</strong> stolen passwords or verification codes could enable account takeover.</li>
+                <li><strong>Personal and financial information:</strong> submitted details could be used for identity theft, payment fraud, or targeted scams.</li>
+                <li><strong>Device and files:</strong> a deceptive download could contain unwanted or malicious software, especially if opened or installed.</li>
+                <li><strong>Work or shared systems:</strong> a compromised account or device could expose information or create follow-on security issues.</li>
+              </ul>
+            </div>
+            <div class="action-panel">
+              <h5>Recommended next steps</h5>
+              <ul>
+                <li>If you have not opened it, don't click; verify the message with the organization using a known, trusted contact method.</li>
+                <li>If you entered a password, change it from the official site or app and enable multi-factor authentication.</li>
+                <li>If you downloaded or ran a file, avoid opening it again and contact your organization's IT support or use trusted security software.</li>
+              </ul>
+            </div>
+            <p class="report-limit">This report uses local URL-pattern heuristics only; no URL is sent to another scanning service. It does not inspect page content or files, follow redirects, or check live domain reputation. A low score is not proof that a URL is safe; HTTPS encrypts a connection but does not establish that a site is trustworthy.</p>
+          </div>
+        </details>
+      </section>
+    </section>
+
+    <section class="trust-strip" aria-label="Privacy and safety details">
+      <div class="trust-item">
+        <span class="trust-icon"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></span>
+        <div><strong>Inspect, don't visit</strong><span>We never load the submitted website.</span></div>
+      </div>
+      <div class="trust-item">
+        <span class="trust-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="8" cy="5" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="19" r="2"/></svg></span>
+        <div><strong>Signals, not certainty</strong><span>URL clues are helpful, never definitive.</span></div>
+      </div>
+      <div class="trust-item">
+        <span class="trust-icon"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+        <div><strong>Private by default</strong><span>Analysis and saved history stay in your browser.</span></div>
+      </div>
+    </section>
+
+    <section class="feature-section" id="history">
+      <div class="section-heading">
+        <span class="section-kicker">YOUR RECENT CHECKS</span>
+        <h2>Scan <span class="gradient-text">history.</span></h2>
+        <p>Your latest scans are saved only in this browser. You can clear them whenever you like.</p>
+      </div>
+      <div class="feature-panel">
+        <div class="feature-panel-top"><div><h3>Recent URL scans</h3><p>Up to 12 recent scans on this device</p></div><button type="button" class="small-action" id="clear-history">Clear history</button></div>
+        <div id="history-list" class="history-list"><p class="empty-state">No scans yet. Analyze a URL to see it here.</p></div>
+      </div>
+    </section>
+
+    <section class="feature-section" id="learn">
+      <div class="section-heading">
+        <span class="section-kicker">MORE WAYS TO STAY ALERT</span>
+        <h2>Learn before you <span class="gradient-text">click.</span></h2>
+        <p>Use the QR checker and a daily safety reminder to build safer browsing habits.</p>
+      </div>
+      <div class="tools-grid">
+        <article class="feature-panel qr-panel" id="qr-checker">
+          <span class="section-kicker">QR LINK CHECKER</span>
+          <h3>Check a QR code destination</h3>
+          <p>Select a QR-code image. PhishGuard will try to read its URL and analyze the address without visiting it.</p>
+          <label class="upload-label" for="qr-file">Choose QR image</label>
+          <input type="file" id="qr-file" accept="image/*">
+          <button type="button" class="small-action primary-action" id="decode-qr">Read QR code</button>
+          <p id="qr-status" class="inline-status" aria-live="polite">Image processing happens in your browser. No image is uploaded.</p>
+          <label class="form-label" for="qr-url">QR destination URL</label>
+          <input type="text" id="qr-url" class="plain-input" placeholder="Decoded URL appears here (or paste it)">
+          <button type="button" class="small-action" id="analyze-qr-url">Analyze this URL</button>
+        </article>
+        <article class="feature-panel tip-panel">
+          <span class="section-kicker">DAILY CYBER SAFETY TIP</span>
+          <div class="tip-symbol" aria-hidden="true">✦</div>
+          <h3 id="daily-tip-title">Pause before sharing information</h3>
+          <p id="daily-tip-text">Never enter passwords or verification codes after following an unexpected link.</p>
+          <span class="tip-date" id="daily-tip-date"></span>
+        </article>
+      </div>
+    </section>
+
+    <section class="feature-section" id="quiz">
+      <div class="section-heading">
+        <span class="section-kicker">TEST YOUR KNOWLEDGE</span>
+        <h2>Phishing awareness <span class="gradient-text">quiz.</span></h2>
+        <p>Try these three short questions. Each answer includes an explanation.</p>
+      </div>
+      <div class="feature-panel quiz-panel">
+        <div class="quiz-question" data-question="0">
+          <h3>1. Which address is the most suspicious?</h3>
+          <label><input type="radio" name="quiz-0" value="a"> https://accounts.google.com</label>
+          <label><input type="radio" name="quiz-0" value="b"> https://google.account-check.example/login</label>
+          <label><input type="radio" name="quiz-0" value="c"> https://example.com</label>
+          <p class="quiz-feedback" aria-live="polite"></p>
+        </div>
+        <div class="quiz-question" data-question="1">
+          <h3>2. Does HTTPS alone prove a website is genuine?</h3>
+          <label><input type="radio" name="quiz-1" value="a"> Yes, every HTTPS site is trustworthy</label>
+          <label><input type="radio" name="quiz-1" value="b"> No, HTTPS encrypts the connection but does not prove identity</label>
+          <label><input type="radio" name="quiz-1" value="c"> Only on mobile phones</label>
+          <p class="quiz-feedback" aria-live="polite"></p>
+        </div>
+        <div class="quiz-question" data-question="2">
+          <h3>3. What should you do with an unexpected bank-login link?</h3>
+          <label><input type="radio" name="quiz-2" value="a"> Open it quickly before it expires</label>
+          <label><input type="radio" name="quiz-2" value="b"> Enter a small amount of information to test it</label>
+          <label><input type="radio" name="quiz-2" value="c"> Avoid the link and open the bank's known official app or site yourself</label>
+          <p class="quiz-feedback" aria-live="polite"></p>
+        </div>
+        <div class="quiz-actions"><button type="button" class="small-action primary-action" id="check-quiz">Check my answers</button><button type="button" class="small-action" id="reset-quiz">Try again</button><strong id="quiz-score" aria-live="polite"></strong></div>
+      </div>
+    </section>
+
+    <section class="how-section" id="how-it-works">
+      <div class="section-heading">
+        <span class="section-kicker">SIMPLE. SAFE. TRANSPARENT.</span>
+        <h2>A little caution<br>goes a <span class="gradient-text">long way.</span></h2>
+        <p>PhishGuard looks at the address itself — it doesn't follow the link or inspect the page.</p>
+      </div>
+      <div class="steps">
+        <article class="step-card">
+          <span class="step-number">01</span>
+          <div class="step-icon"><svg viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-9Z"/><path d="M4 9h16M7 6.8h.1M9.5 6.8h.1"/></svg></div>
+          <h3>Paste a URL</h3>
+          <p>Use the address you received. We won't open it or send it to a server.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-number">02</span>
+          <div class="step-icon"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5M8 10.5h5M10.5 8v5"/></svg></div>
+          <h3>Review URL clues</h3>
+          <p>See common warning signs such as unusual length, IP hosts, or deceptive terms.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-number">03</span>
+          <div class="step-icon"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-5"/></svg></div>
+          <h3>Choose carefully</h3>
+          <p>Treat the result as one clue. Verify important links through a trusted source.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="bottom-callout">
+      <div class="callout-orb" aria-hidden="true"></div>
+      <span class="section-kicker">GOOD SECURITY IS A HABIT</span>
+      <h2>When in doubt,<br><span class="gradient-text">don't click.</span></h2>
+      <a href="#scanner" class="callout-link">Check another link <span aria-hidden="true">↑</span></a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a class="brand footer-brand" href="#"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3 27 7v8c0 7.3-4.6 12.1-11 14C9.6 27.1 5 22.3 5 15V7l11-4Z"/><path d="m11.5 16 3 3 6-7"/></svg></span><span>phishguard<span class="brand-ai">.ai</span></span></a>
+    <span>Educational demo · No URL is guaranteed safe</span>
+    <a href="#scanner">Back to top ↑</a>
+  </footer>
+
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var toggle=$('theme-toggle');
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  toggle.setAttribute('aria-pressed',t==='light');
+  toggle.setAttribute('aria-label',t==='light'?'Switch to dark theme':'Switch to light theme');
+  toggle.querySelector('.theme-toggle-label').textContent=t==='light'?'Dark mode':'Light mode';
+  try{localStorage.setItem('pg-theme',t)}catch(e){}
+}
+applyTheme((function(){try{return localStorage.getItem('pg-theme')||'dark'}catch(e){return 'dark'}})());
+toggle.addEventListener('click',function(){applyTheme(document.documentElement.getAttribute('data-theme')==='light'?'dark':'light')});
+
+/* Background animation should not block the app if a video or font fails. */
+var video=document.querySelector('.bg-stage video'),fired=false;
+function fire(){if(fired)return;fired=true;document.body.classList.add('ze-ready')}
+if(video){if(video.readyState>=2)fire();else{video.addEventListener('loadeddata',fire,{once:true});video.addEventListener('error',fire,{once:true})}}
+setTimeout(fire,1800);
+
+var KNOWN_BRANDS=[
+ {brand:'Google',domains:['google.com'],official:'https://www.google.com'},
+ {brand:'Apple',domains:['apple.com','icloud.com'],official:'https://www.apple.com'},
+ {brand:'Microsoft',domains:['microsoft.com','live.com','office.com','outlook.com'],official:'https://www.microsoft.com'},
+ {brand:'Amazon',domains:['amazon.com','amazon.in'],official:'https://www.amazon.in'},
+ {brand:'Facebook',domains:['facebook.com','fb.com'],official:'https://www.facebook.com'},
+ {brand:'Instagram',domains:['instagram.com'],official:'https://www.instagram.com'},
+ {brand:'WhatsApp',domains:['whatsapp.com'],official:'https://www.whatsapp.com'},
+ {brand:'PayPal',domains:['paypal.com'],official:'https://www.paypal.com'},
+ {brand:'Netflix',domains:['netflix.com'],official:'https://www.netflix.com'},
+ {brand:'SBI / State Bank of India',domains:['sbi.co.in','onlinesbi.sbi'],official:'https://www.onlinesbi.sbi'},
+ {brand:'HDFC Bank',domains:['hdfcbank.com'],official:'https://www.hdfcbank.com'},
+ {brand:'ICICI Bank',domains:['icicibank.com'],official:'https://www.icicibank.com'}
+];
+var UNCOMMON_TLDS=['tk','ml','ga','cf','gq','xyz','top','buzz','click','country','stream'];
+var SHORTENERS=['bit.ly','tinyurl.com','t.co','is.gd','cutt.ly','rb.gy','shorturl.at','ow.ly'];
+var RISK_WORDS=['login','verify','secure','update','account','confirm','billing','invoice','wallet','recover','unlock','suspend'];
+function escapeHTML(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function domainMatches(host,domain){return host===domain||host.endsWith('.'+domain)}
+function analyze(raw){
+  var input=(raw||'').trim();
+  if(!input)throw new Error('empty');
+  if(/[\s<>"']/.test(input))throw new Error('invalid');
+  var url;
+  try{url=new URL(/^https?:\/\//i.test(input)?input:'https://'+input)}catch(e){throw new Error('invalid')}
+  if(url.protocol!=='http:'&&url.protocol!=='https:')throw new Error('protocol');
+  if(!url.hostname||url.hostname.indexOf('.')===-1&&!/^\d{1,3}(\.\d{1,3}){3}$/.test(url.hostname))throw new Error('invalid');
+  var host=url.hostname.toLowerCase(),full=(url.href||'').toLowerCase(),parts=host.split('.'),tld=parts[parts.length-1]||'';
+  var signals=[],score=0;
+  function add(level,weight,title,description){score+=weight;signals.push({level:level,weight:weight,title:title,text:description})}
+  if(url.protocol==='https:')signals.push({level:'good',title:'HTTPS connection',text:'HTTPS encrypts data in transit, but it does not prove that the site is genuine.'});
+  else add('warn',18,'No HTTPS','This URL uses HTTP, so the connection is not encrypted. Avoid entering personal information.');
+  if(/^\d{1,3}(\.\d{1,3}){3}$/.test(host))add('bad',25,'IP address instead of a domain','The address goes directly to an IP address instead of a recognizable domain.');
+  if(host.indexOf('xn--')!==-1||/[^\x00-\x7F]/.test(host))add('bad',25,'Potential look-alike domain','The hostname contains punycode or non-ASCII characters that may imitate familiar names.');
+  var brandHit=null;
+  KNOWN_BRANDS.some(function(b){
+    var officialDomain=b.domains.find(function(d){return domainMatches(host,d)});
+    if(officialDomain){brandHit={brand:b.brand,official:b.official,officialDomain:officialDomain,owned:true};return true}
+    var tokens=b.domains.map(function(d){return d.split('.')[0]});
+    var mentioned=tokens.some(function(token){return host.split('.').some(function(part){return part.indexOf(token)!==-1})});
+    if(mentioned&&!brandHit)brandHit={brand:b.brand,official:b.official,officialDomain:b.domains[0],owned:false};
+    return false;
+  });
+  if(brandHit&&!brandHit.owned)add('bad',28,'Brand name outside its official domain','The hostname contains a '+brandHit.brand+' name, but it is not one of the known official domains.');
+  else if(brandHit&&brandHit.owned)signals.push({level:'good',title:'Recognized '+brandHit.brand+' domain',text:'The hostname matches a domain on this demo’s built-in brand list. Still verify the exact URL.'});
+  if(UNCOMMON_TLDS.indexOf(tld)!==-1)add('warn',10,'Less common domain ending (.'+tld+')','This ending is less common among established websites. That alone does not prove a scam.');
+  if(url.username||url.password)add('bad',24,'Login details embedded in URL','The address contains text before the @ symbol. Check the actual hostname carefully.');
+  if(parts.length>4)add('warn',8,'Many subdomains','Several subdomain levels may make the true registered domain harder to notice.');
+  if(url.href.length>110)add('warn',7,'Unusually long URL','A long address can hide the important domain among extra path or query text.');
+  if((parts.slice(-2)[0]||'').indexOf('-')!==-1)add('warn',7,'Hyphenated main domain','Hyphens can be used in look-alike names. Check the spelling and owner independently.');
+  var hits=RISK_WORDS.filter(function(w){return (url.pathname+' '+url.search).toLowerCase().indexOf(w)!==-1});
+  if(hits.length>=2)add('warn',10,'Account or urgency wording','The path contains several account-related terms: '+hits.slice(0,3).join(', ')+'.');
+  if(/\.(exe|apk|scr|rar|7z|dmg|bat|cmd|msi)(?:$|[?#])/i.test(url.pathname))add('bad',22,'Download file link','The URL appears to point to an executable or archive download. Do not download or run unexpected files.');
+  if(SHORTENERS.some(function(d){return domainMatches(host,d)}))add('warn',12,'Shortened URL','A link shortener hides the final destination until it is expanded. Verify it using a trusted method.');
+  if(url.port&&url.port!=='80'&&url.port!=='443')add('warn',8,'Non-standard port','The URL uses a port that is less common for ordinary public websites.');
+  if(!signals.some(function(x){return x.level==='bad'||x.level==='warn'}))signals.push({level:'info',title:'No strong structural warning found',text:'No common warning patterns were found in this URL. That is not a safety guarantee.'});
+  var govSuffixes=['.gov','.gov.in','.nic.in','.gov.uk','.gc.ca','.europa.eu','.edu','.edu.in','.ac.in'];
+  var isGov=govSuffixes.some(function(suffix){return host.endsWith(suffix)});
+  var registeredGuess=parts.length>=2?parts.slice(-2).join('.'):host;
+  return {url:url,host:host,registeredGuess:registeredGuess,score:Math.max(0,Math.min(100,score)),signals:signals,isGov:isGov,brandHit:brandHit};
+}
+
+var form=$('scan-form'),input=$('url-input'),err=$('input-error'),lastReport=null;
+function getCoach(r,problems){
+  if(problems.length){
+    var first=problems[0];
+    return {title:'Understand the warning signs',description:'PhishGuard found '+problems.length+' URL pattern warning(s). “'+first.title+'” means '+first.text,tip:'Safety tip: do not sign in or share payment details through this link. Open the organization’s known official app or type its address yourself.'};
+  }
+  return {title:'No obvious warning pattern found',description:'This address did not trigger the common checks in this demo. Scammers can still use ordinary-looking URLs or compromised websites.',tip:'Safety tip: confirm who sent the link and whether you expected it. Never share a one-time password after following an unexpected message.'};
+}
+function saveHistory(r){
+  var rows=[];try{rows=JSON.parse(localStorage.getItem('pg-history')||'[]');if(!Array.isArray(rows))rows=[]}catch(e){rows=[]}
+  rows.unshift({url:r.url.href,score:r.score,verdict:r.score>=45?'High caution':r.score>=20?'Caution':'Few flags',date:new Date().toLocaleString()});
+  rows=rows.slice(0,12);try{localStorage.setItem('pg-history',JSON.stringify(rows))}catch(e){}
+  renderHistory();
+}
+function renderHistory(){
+  var list=$('history-list'),rows=[];try{rows=JSON.parse(localStorage.getItem('pg-history')||'[]');if(!Array.isArray(rows))rows=[]}catch(e){rows=[]}
+  if(!rows.length){list.innerHTML='<p class="empty-state">No scans yet. Analyze a URL to see it here.</p>';return}
+  list.innerHTML=rows.map(function(row,i){var cls=row.score>=45?'high':row.score>=20?'medium':'low';return '<div class="history-row"><div><div class="history-url">'+escapeHTML(row.url)+'</div><div class="history-meta">'+escapeHTML(row.date)+' · '+escapeHTML(row.verdict)+'</div></div><span class="history-score '+cls+'">'+Number(row.score)+' / 100</span><button type="button" class="small-action rescan-history" data-history-index="'+i+'">Scan again</button></div>'}).join('');
+}
+function runScan(raw){
+  err.textContent='';var r;
+  try{r=analyze(raw)}catch(ex){err.textContent=ex.message==='protocol'?'Only HTTP and HTTPS website URLs can be analyzed.':'That does not look like a valid URL. Check the address and try again.';input.focus();return false}
+  var card=$('result-card'),lvl=r.score>=45?'bad':r.score>=20?'warn':'ok',problems=r.signals.filter(function(x){return x.level==='bad'||x.level==='warn'});
+  card.hidden=false;$('result-symbol').className='result-symbol '+lvl;$('result-symbol').textContent=lvl==='bad'?'!':lvl==='warn'?'?':'✓';
+  $('result-kicker').textContent=lvl==='bad'?'HIGH CAUTION':lvl==='warn'?'PROCEED WITH CARE':'NO MAJOR FLAGS';
+  $('result-title').textContent=lvl==='bad'?'This link shows multiple warning signs':lvl==='warn'?'This link shows some warning signs':'No common warning signs detected';
+  $('result-description').textContent=lvl==='bad'?'Several URL patterns deserve caution. Do not open the link or enter information.':lvl==='warn'?'Some patterns deserve attention. Verify the sender and destination independently.':'No common warning patterns were detected. Always confirm the source before clicking.';
+  $('risk-score').textContent=r.score;requestAnimationFrame(function(){$('risk-bar').style.width=r.score+'%'});$('checked-url').textContent=r.url.href;
+  $('signals').innerHTML=r.signals.map(function(s){return '<div class="signal '+s.level+'"><span class="dot"></span><div><strong>'+escapeHTML(s.title)+'</strong> — '+escapeHTML(s.text)+'</div></div>'}).join('');
+  var pTitle=$('problem-summary-title'),pDesc=$('problem-summary-description'),pList=$('problem-list');
+  $('problem-summary-icon').textContent=problems.length?'!':'✓';pTitle.textContent=problems.length+' potential warning'+(problems.length===1?'':'s')+' detected';
+  pDesc.textContent=problems.length?'Review the patterns below. These are clues, not proof that the website is malicious.':'No common URL-structure warning was detected. Treat every unexpected link with care.';
+  pList.innerHTML=problems.map(function(p){return '<li><strong>'+escapeHTML(p.title)+'</strong> — '+escapeHTML(p.text)+'</li>'}).join('');
+  $('ownership-status').textContent=r.isGov?'Government / education-style suffix detected':'No recognized public-sector suffix detected';
+  $('ownership-explanation').textContent=r.isGov?'The domain ends with a suffix often used by government or education organizations. This pattern does not independently verify the organization.':'This URL does not end with one of the public-sector suffixes checked by this demo.';
+  $('brand-status').textContent=r.brandHit?(r.brandHit.owned?'Matches a domain in the built-in '+r.brandHit.brand+' list':'Possible '+r.brandHit.brand+' name in an unofficial hostname'):'No known brand-name match detected';
+  $('brand-explanation').textContent=r.brandHit?(r.brandHit.owned?'The hostname matches '+r.brandHit.officialDomain+'. This is a basic local comparison, not an official verification.':'A brand-like name appears in the hostname, but the hostname does not match the built-in official domain list.'):'This demo did not recognize a listed brand in the hostname.';
+  var compare=$('brand-comparison');compare.hidden=!(r.brandHit&&!r.brandHit.owned);
+  if(!compare.hidden){$('comp-scanned').textContent=r.host;$('comp-official').textContent=r.brandHit.officialDomain}
+  var coach=getCoach(r,problems);$('coach-title').textContent=coach.title;$('coach-description').textContent=coach.description;$('coach-tip').textContent=coach.tip;
+  var comps=[['Scheme',r.url.protocol.replace(':','')],['Hostname',r.host],['Port',r.url.port||'default'],['Path',r.url.pathname||'/'],['Query','hidden for privacy'],['Fragment',r.url.hash?'hidden for privacy':'none']];
+  $('url-details-grid').innerHTML=comps.map(function(c){return '<div><dt>'+escapeHTML(c[0].toUpperCase())+'</dt><dd>'+escapeHTML(c[1])+'</dd></div>'}).join('');
+  var sug=$('official-suggestion');if(r.brandHit&&!r.brandHit.owned){sug.hidden=false;$('official-site-title').textContent='Check the official '+r.brandHit.brand+' website instead';$('official-site-message').textContent='Do not use the suspicious link. Navigate independently using a trusted bookmark or the organization’s known website.';var a=$('official-site-link');a.hidden=false;a.href=r.brandHit.official;a.textContent=r.brandHit.official}else{sug.hidden=true;$('official-site-link').hidden=true}
+  $('report-title').textContent='Risk score: '+r.score+' / 100';$('report-summary').textContent=lvl==='bad'?'High caution — multiple URL-pattern warnings found.':lvl==='warn'?'Caution — some URL-pattern warnings found.':'Few flags — no common warning patterns found.';
+  $('report-age-status').textContent='This tool checks URL structure only; it does not classify website content.';$('report-government-status').textContent=r.isGov?'A public-sector / education-style suffix was detected.':'No public-sector suffix was detected.';
+  $('score-explanation').textContent='This score adds fixed weights for URL patterns detected by this demo. It is not a probability, reputation lookup, malware scan, or confirmation that a URL is safe.';
+  $('report-indicators').innerHTML=r.signals.map(function(x){return '<div><strong>'+escapeHTML(x.title)+'</strong> — '+escapeHTML(x.text)+'</div>'}).join('');
+  lastReport={url:r.url.href,score:r.score,verdict:$('result-title').textContent,signals:r.signals,coach:coach,brand:r.brandHit};saveHistory(r);card.scrollIntoView({behavior:'smooth',block:'start'});return true;
+}
+form.addEventListener('submit',function(e){e.preventDefault();runScan(input.value)});
+document.querySelectorAll('.example-link').forEach(function(b){b.addEventListener('click',function(){input.value=b.dataset.example;input.focus()})});
+$('download-report').addEventListener('click',function(){
+  if(!lastReport)return;var txt='PHISHGUARD.AI URL ANALYSIS REPORT\n================================\nURL: '+lastReport.url+'\nRisk score: '+lastReport.score+' / 100\nVerdict: '+lastReport.verdict+'\n\nDETECTED INDICATORS\n-------------------\n'+lastReport.signals.map(function(s){return '- '+s.title+': '+s.text}).join('\n')+'\n\nAWARENESS COACH\n---------------\n'+lastReport.coach.description+'\n'+lastReport.coach.tip+'\n\nLIMITATION: local URL-pattern heuristics only. This report does not verify live reputation or guarantee safety.\n';
