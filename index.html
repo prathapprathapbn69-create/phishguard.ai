@@ -498,6 +498,12 @@ h1 em{
 .quiz-feedback.correct{color:var(--accent)}.quiz-feedback.incorrect{color:var(--warn)}
 .quiz-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}
 .quiz-actions strong{color:var(--accent);font:600 13px 'Space Grotesk',sans-serif}
+.quiz-round-count{font:600 11px 'Space Grotesk',sans-serif;color:var(--accent);border:1px solid rgba(77,214,164,.3);border-radius:100px;padding:7px 10px;white-space:nowrap}
+.quiz-round-note{margin-top:12px;font-size:12px!important;color:var(--faint)!important}
+.quiz-actions .small-action:disabled{opacity:.45;cursor:not-allowed;filter:saturate(.35)}
+.quiz-question label{min-width:0;overflow-wrap:anywhere}
+.quiz-question label input{flex:0 0 auto}
+
 .brand-comparison{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:center;margin-top:14px;padding:15px 17px;border:1px solid rgba(255,179,92,.32);background:rgba(255,179,92,.06);border-radius:14px}
 .brand-comparison div:last-child strong,.brand-comparison div:first-child strong{display:block;overflow-wrap:anywhere;font-size:13px}
 .compare-arrow{font-size:22px;color:var(--warn)}
@@ -515,6 +521,119 @@ h1 em{
   .hero-art{display:none}
   .top-nav{display:none}
 }
+
+/* ================= Phone layout and touch-friendly scanner ================= */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+main{width:100%;min-width:0}
+main,header,footer,section,article,aside,div{min-width:0}
+button,a,input{touch-action:manipulation}
+@media (max-width:900px){
+  .topbar{gap:14px}
+  .hero{grid-template-columns:1fr;padding-top:54px}
+  .hero-art{display:none}
+  .top-nav{display:none}
+}
+@media (max-width:640px){
+  .topbar{padding:10px 14px;gap:8px;min-height:58px;flex-wrap:nowrap}
+  .brand{font-size:16px;gap:8px;white-space:nowrap}
+  .brand-mark{width:30px;height:30px}
+  .github-link{display:inline-flex;align-items:center;gap:4px;padding:7px 9px;font-size:11px;white-space:nowrap;flex:0 0 auto}
+  .theme-toggle{margin-left:auto;flex:0 0 auto;padding:8px 10px;min-height:40px;font-size:11.5px}
+  main{padding:0 14px}
+  .hero{display:block;padding:42px 0 26px}
+  .hero-copy{min-width:0}
+  .eyebrow{gap:7px;letter-spacing:1px;font-size:10px;flex-wrap:wrap}
+  .eyebrow-line{width:22px}
+  h1{font-size:clamp(48px,14vw,64px);line-height:1;margin:14px 0}
+  .hero-lede{font-size:15px;line-height:1.6}
+  .hero-points{gap:7px;margin-top:18px}
+  .hero-points span{font-size:11.5px;padding:7px 10px}
+  .scanner-panel{width:100%;padding:16px;border-radius:16px;margin-bottom:18px;scroll-margin-top:70px}
+  .panel-topline{align-items:flex-start;gap:10px;margin-bottom:16px}
+  .panel-heading{gap:10px}
+  .panel-icon{width:38px;height:38px}
+  .panel-heading h2{font-size:19px}
+  .panel-kicker{font-size:9.5px;letter-spacing:1.5px}
+  .scan-status{font-size:9px;letter-spacing:.7px;padding:6px 8px;gap:6px;white-space:nowrap}
+  .url-input-wrap{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:center;gap:8px;padding:9px 10px;border-radius:13px;width:100%}
+  .input-link-icon{grid-column:1;grid-row:1;justify-self:center}
+  #url-input{grid-column:2;grid-row:1;width:100%;min-width:0;max-width:100%;min-height:48px;font-size:16px;line-height:1.4}
+  #url-input::placeholder{font-size:13px}
+  .scan-button{grid-column:1/-1;width:100%;min-height:48px;justify-content:center;padding:13px 16px;font-size:14px;border-radius:11px}
+  .form-footer{align-items:flex-start;flex-direction:column;gap:8px;margin-top:12px;font-size:12px}
+  .privacy-note{margin-left:0}
+  .result-card{padding:15px;margin-top:16px;border-radius:15px;scroll-margin-top:72px}
+  .result-main{display:grid;grid-template-columns:50px minmax(0,1fr);gap:12px;align-items:start}
+  .result-symbol{width:50px;height:50px;border-radius:13px;font-size:24px}
+  .result-copy{min-width:0;width:100%}
+  .result-kicker{font-size:9px;letter-spacing:1.2px}
+  .result-copy h3{font-size:17px;line-height:1.25}
+  .result-copy p{font-size:13px;line-height:1.5}
+  .risk-meter{grid-column:1/-1;width:100%;max-width:none}
+  .result-details{margin-top:16px;padding-top:14px}
+  .checked-url{gap:6px}
+  .checked-url code{font-size:12px;overflow-wrap:anywhere}
+  .signal{padding:10px 11px;font-size:12.5px;gap:8px}
+  .problem-summary,.ownership-summary,.url-details{padding:13px;margin-top:13px}
+  .problem-summary-heading{gap:9px}
+  .url-details-grid{grid-template-columns:1fr;gap:8px}
+  .official-suggestion{padding:13px;gap:10px}
+  .risk-report summary{padding:13px;gap:8px;align-items:flex-start}
+  .risk-report summary strong{font-size:13px}
+  .risk-report summary small{font-size:11px;line-height:1.4;display:block;margin-top:3px}
+  .report-content{padding:13px}
+  .report-heading h4{font-size:15px;overflow-wrap:anywhere}
+  .download-report{width:100%;justify-content:center;min-height:44px}
+  .score-guide{padding:12px;margin-top:14px}
+  .score-bands{gap:6px;font-size:10.5px}
+  .score-bands span{padding:5px 8px}
+  .impact-panel,.action-panel{padding:12px}
+  .impact-panel ul,.action-panel ul{margin-left:17px}
+  .trust-strip{grid-template-columns:1fr;gap:10px;margin:8px 0 42px}
+  .trust-item{padding:14px}
+  .section-heading{margin-bottom:24px}
+  .section-heading h2{font-size:29px}
+  .section-heading p{font-size:13.5px;line-height:1.55}
+  .steps{grid-template-columns:1fr;gap:11px;margin-bottom:46px}
+  .step-card{padding:18px}
+  .feature-section{margin-bottom:48px;scroll-margin-top:72px}
+  .feature-panel{padding:15px;border-radius:16px}
+  .feature-panel-top{align-items:flex-start;flex-wrap:wrap;gap:10px}
+  .feature-panel-top .small-action{min-height:42px}
+  .tools-grid{grid-template-columns:1fr;gap:12px}
+  .history-row{grid-template-columns:1fr;gap:8px}
+  .history-row .history-score{justify-self:start}
+  .history-row .rescan-history{grid-column:auto;justify-self:start;min-height:42px}
+  .brand-comparison{grid-template-columns:minmax(0,1fr);gap:9px}
+  .compare-arrow{transform:rotate(90deg);justify-self:start}
+  .qr-panel input[type=file]{width:100%;max-width:100%;font-size:12px}
+  .plain-input{font-size:16px;min-height:46px}
+  .small-action{min-height:44px}
+  .quiz-question label{min-height:44px;padding:11px 10px;line-height:1.45}
+  .quiz-actions{align-items:stretch;gap:8px}
+  .quiz-actions .small-action{flex:1 1 130px}
+  .bottom-callout{padding:42px 17px;margin-bottom:42px;border-radius:18px}
+  .bottom-callout h2{font-size:30px}
+  .footer{padding:18px 14px;flex-direction:column;align-items:flex-start;gap:12px}
+  .footer-brand{font-size:15px}
+  .bg-stage video{display:none}
+  .bg-glow.one,.bg-glow.two{filter:blur(70px);opacity:.65}
+}
+@media (max-width:380px){
+  main{padding:0 11px}
+  .topbar{padding:9px 11px}
+  .brand{font-size:15px}
+  .theme-toggle{padding:7px 8px;gap:6px}
+  .theme-toggle-label{display:none}
+  .github-link{padding:7px 8px;font-size:10.5px}
+  .scanner-panel{padding:13px}
+  .scan-status{font-size:8px;letter-spacing:.3px;padding:5px 7px}
+  .panel-heading h2{font-size:18px}
+  .result-card{padding:12px}
+  .risk-report summary{padding:11px}
+  .report-content{padding:10px}
+}
+
 </style>
 </head>
 <body>
@@ -532,14 +651,14 @@ h1 em{
 
   <!-- ============ PhishGuard app (fully working) ============ -->
   <header class="topbar">
-    <a class="brand" href="#scanner" aria-label="PhishGuard home">
+    <a class="brand" href="#home" aria-label="PhishGuard home">
       <span class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 32 32"><path d="M16 3 27 7v8c0 7.3-4.6 12.1-11 14C9.6 27.1 5 22.3 5 15V7l11-4Z"/><path d="m11.5 16 3 3 6-7"/></svg>
       </span>
       <span>phishguard<span class="brand-ai">.ai</span></span>
     </a>
     <nav class="top-nav" aria-label="Main navigation">
-      <a href="#scanner">Scanner</a>
+      <a href="#scanner-panel">Scanner</a>
       <a href="#history">History</a>
       <a href="#learn">Learn</a>
       <a href="#quiz">Quiz</a>
@@ -550,11 +669,11 @@ h1 em{
       <svg class="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5a8.6 8.6 0 1 0 12 12Z"/></svg>
       <span class="theme-toggle-label">Light mode</span>
     </button>
-    <a class="github-link" href="#scanner">Try the scanner <span aria-hidden="true">↗</span></a>
+    <a class="github-link" href="#scanner-panel" aria-label="Go to the URL scanner">Try scanner <span aria-hidden="true">↗</span></a>
   </header>
 
   <main>
-    <section class="hero" id="scanner">
+    <section class="hero" id="home">
       <div class="hero-copy ze-anim ze-rise ze-d620">
         <div class="eyebrow"><span class="eyebrow-pulse"></span> URL THREAT ANALYSIS <span class="eyebrow-line"></span> 01 / 03</div>
         <h1>Pause before<br>you <em>click.</em></h1>
@@ -582,7 +701,7 @@ h1 em{
       </div>
     </section>
 
-    <section class="scanner-panel" aria-labelledby="scanner-title">
+    <section class="scanner-panel" id="scanner-panel" aria-labelledby="scanner-title">
       <div class="panel-topline">
         <div class="panel-heading">
           <span class="panel-icon" aria-hidden="true">
@@ -599,7 +718,7 @@ h1 em{
         <label class="sr-only" for="url-input">Website URL to analyze</label>
         <div class="url-input-wrap">
           <span class="input-link-icon" aria-hidden="true">↗</span>
-          <input id="url-input" name="url" type="text" inputmode="url" autocomplete="url" placeholder="Paste a website URL to check..." aria-describedby="input-help input-error">
+          <input id="url-input" name="url" type="text" inputmode="url" enterkeyhint="go" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="url" placeholder="Paste a website URL to check..." aria-describedby="input-help input-error">
           <button type="submit" class="scan-button"><span class="button-label">Analyze URL</span><span class="button-arrow" aria-hidden="true">→</span></button>
         </div>
         <div class="form-footer">
@@ -791,31 +910,20 @@ h1 em{
       <div class="section-heading">
         <span class="section-kicker">TEST YOUR KNOWLEDGE</span>
         <h2>Phishing awareness <span class="gradient-text">quiz.</span></h2>
-        <p>Try these three short questions. Each answer includes an explanation.</p>
+        <p>Complete each set to unlock three fresh questions. Questions cycle through a larger bank without repeating until it refreshes.</p>
       </div>
       <div class="feature-panel quiz-panel">
-        <div class="quiz-question" data-question="0">
-          <h3>1. Which address is the most suspicious?</h3>
-          <label><input type="radio" name="quiz-0" value="a"> https://accounts.google.com</label>
-          <label><input type="radio" name="quiz-0" value="b"> https://google.account-check.example/login</label>
-          <label><input type="radio" name="quiz-0" value="c"> https://example.com</label>
-          <p class="quiz-feedback" aria-live="polite"></p>
+        <div class="feature-panel-top quiz-panel-top">
+          <div><h3 id="quiz-round-title">Question set 1</h3><p id="quiz-round-description">Three new questions about safer browsing.</p></div>
+          <span class="quiz-round-count" id="quiz-progress">3 questions</span>
         </div>
-        <div class="quiz-question" data-question="1">
-          <h3>2. Does HTTPS alone prove a website is genuine?</h3>
-          <label><input type="radio" name="quiz-1" value="a"> Yes, every HTTPS site is trustworthy</label>
-          <label><input type="radio" name="quiz-1" value="b"> No, HTTPS encrypts the connection but does not prove identity</label>
-          <label><input type="radio" name="quiz-1" value="c"> Only on mobile phones</label>
-          <p class="quiz-feedback" aria-live="polite"></p>
+        <div id="quiz-questions" aria-live="polite"></div>
+        <div class="quiz-actions">
+          <button type="button" class="small-action primary-action" id="check-quiz">Check my answers</button>
+          <button type="button" class="small-action" id="reset-quiz" disabled>New question set</button>
+          <strong id="quiz-score" aria-live="polite"></strong>
         </div>
-        <div class="quiz-question" data-question="2">
-          <h3>3. What should you do with an unexpected bank-login link?</h3>
-          <label><input type="radio" name="quiz-2" value="a"> Open it quickly before it expires</label>
-          <label><input type="radio" name="quiz-2" value="b"> Enter a small amount of information to test it</label>
-          <label><input type="radio" name="quiz-2" value="c"> Avoid the link and open the bank's known official app or site yourself</label>
-          <p class="quiz-feedback" aria-live="polite"></p>
-        </div>
-        <div class="quiz-actions"><button type="button" class="small-action primary-action" id="check-quiz">Check my answers</button><button type="button" class="small-action" id="reset-quiz">Try again</button><strong id="quiz-score" aria-live="polite"></strong></div>
+        <p class="quiz-round-note" id="quiz-round-note">Answer all three questions to finish this set. A new set unlocks after you check your answers.</p>
       </div>
     </section>
 
@@ -858,10 +966,10 @@ h1 em{
   <footer class="footer">
     <a class="brand footer-brand" href="#"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3 27 7v8c0 7.3-4.6 12.1-11 14C9.6 27.1 5 22.3 5 15V7l11-4Z"/><path d="m11.5 16 3 3 6-7"/></svg></span><span>phishguard<span class="brand-ai">.ai</span></span></a>
     <span>Educational demo · No URL is guaranteed safe</span>
-    <a href="#scanner">Back to top ↑</a>
+    <a href="#home">Back to top ↑</a>
   </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" async></script>
 <script>
 (function(){
 'use strict';
@@ -889,8 +997,7 @@ var KNOWN_BRANDS=[
  {brand:'Microsoft',domains:['microsoft.com','live.com','office.com','outlook.com'],official:'https://www.microsoft.com'},
  {brand:'Amazon',domains:['amazon.com','amazon.in'],official:'https://www.amazon.in'},
  {brand:'Facebook',domains:['facebook.com','fb.com'],official:'https://www.facebook.com'},
- {brand:'Instagram',domains:['instagram.com'],official:'https://www.instagram.com'},
- {brand:'WhatsApp',domains:['whatsapp.com'],official:'https://www.whatsapp.com'},
+ {brand:'Instagram',domains:['instagram.com'],official:'https://www.instagram.com'}, {brand:'WhatsApp',domains:['whatsapp.com'],official:'https://www.whatsapp.com'},
  {brand:'PayPal',domains:['paypal.com'],official:'https://www.paypal.com'},
  {brand:'Netflix',domains:['netflix.com'],official:'https://www.netflix.com'},
  {brand:'SBI / State Bank of India',domains:['sbi.co.in','onlinesbi.sbi'],official:'https://www.onlinesbi.sbi'},
@@ -906,6 +1013,7 @@ function analyze(raw){
   var input=(raw||'').trim();
   if(!input)throw new Error('empty');
   if(/[\s<>"']/.test(input))throw new Error('invalid');
+  if(/^[a-z][a-z0-9+.-]*:\/\//i.test(input)&&!/^https?:\/\//i.test(input))throw new Error('protocol');
   var url;
   try{url=new URL(/^https?:\/\//i.test(input)?input:'https://'+input)}catch(e){throw new Error('invalid')}
   if(url.protocol!=='http:'&&url.protocol!=='https:')throw new Error('protocol');
@@ -966,7 +1074,13 @@ function renderHistory(){
 }
 function runScan(raw){
   err.textContent='';var r;
-  try{r=analyze(raw)}catch(ex){err.textContent=ex.message==='protocol'?'Only HTTP and HTTPS website URLs can be analyzed.':'That does not look like a valid URL. Check the address and try again.';input.focus();return false}
+  try{r=analyze(raw)}catch(ex){
+    $('result-card').hidden=true;
+    lastReport=null;
+    $('risk-bar').style.width='0%';
+    err.textContent=ex.message==='empty'?'Enter a website address to scan.':ex.message==='protocol'?'Only HTTP and HTTPS website URLs can be analyzed.':'That does not look like a valid website URL. Check the address and try again.';
+    input.focus();return false;
+  }
   var card=$('result-card'),lvl=r.score>=45?'bad':r.score>=20?'warn':'ok',problems=r.signals.filter(function(x){return x.level==='bad'||x.level==='warn'});
   card.hidden=false;$('result-symbol').className='result-symbol '+lvl;$('result-symbol').textContent=lvl==='bad'?'!':lvl==='warn'?'?':'✓';
   $('result-kicker').textContent=lvl==='bad'?'HIGH CAUTION':lvl==='warn'?'PROCEED WITH CARE':'NO MAJOR FLAGS';
@@ -994,7 +1108,161 @@ function runScan(raw){
   $('report-indicators').innerHTML=r.signals.map(function(x){return '<div><strong>'+escapeHTML(x.title)+'</strong> — '+escapeHTML(x.text)+'</div>'}).join('');
   lastReport={url:r.url.href,score:r.score,verdict:$('result-title').textContent,signals:r.signals,coach:coach,brand:r.brandHit};saveHistory(r);card.scrollIntoView({behavior:'smooth',block:'start'});return true;
 }
-form.addEventListener('submit',function(e){e.preventDefault();runScan(input.value)});
+form.addEventListener('submit',function(e){e.preventDefault();var ok=runScan(input.value);if(ok){input.blur();}});
 document.querySelectorAll('.example-link').forEach(function(b){b.addEventListener('click',function(){input.value=b.dataset.example;input.focus()})});
+var scanCta=document.querySelector('.github-link');if(scanCta){scanCta.addEventListener('click',function(){var panel=$('scanner-panel');if(panel){setTimeout(function(){panel.scrollIntoView({behavior:'smooth',block:'start'});},0)}})}
 $('download-report').addEventListener('click',function(){
   if(!lastReport)return;var txt='PHISHGUARD.AI URL ANALYSIS REPORT\n================================\nURL: '+lastReport.url+'\nRisk score: '+lastReport.score+' / 100\nVerdict: '+lastReport.verdict+'\n\nDETECTED INDICATORS\n-------------------\n'+lastReport.signals.map(function(s){return '- '+s.title+': '+s.text}).join('\n')+'\n\nAWARENESS COACH\n---------------\n'+lastReport.coach.description+'\n'+lastReport.coach.tip+'\n\nLIMITATION: local URL-pattern heuristics only. This report does not verify live reputation or guarantee safety.\n';
+  var blob=new Blob([txt],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='phishguard-report.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000);
+});
+
+/* Browser-only scan history */
+renderHistory();
+$('clear-history').addEventListener('click',function(){try{localStorage.removeItem('pg-history')}catch(e){}renderHistory()});
+$('history-list').addEventListener('click',function(e){var b=e.target.closest('[data-history-index]');if(!b)return;var rows=[];try{rows=JSON.parse(localStorage.getItem('pg-history')||'[]')}catch(ex){}var row=rows[Number(b.dataset.historyIndex)];if(row){input.value=row.url;runScan(row.url)}});
+
+/* Fixed daily tip, rotating once per calendar day. */
+var tips=[
+ ['Pause before sharing information','Never enter passwords, card details or verification codes after following an unexpected link.'],
+ ['Check the real domain','Read the hostname from right to left. The registered domain is more important than words placed in front of it.'],
+ ['Be careful with urgent messages','Threats, prizes and countdowns are common pressure tactics. Stop and verify through a known contact channel.'],
+ ['HTTPS is not a trust badge','HTTPS encrypts a connection. It does not prove who owns the website or whether the site is honest.'],
+ ['Use your official app','For banking, shopping and email, open the app or type the known website address yourself.'],
+ ['Do not share one-time passwords','A real support person should not ask you to tell them your OTP or sign-in code.'],
+ ['Preview QR destinations','A QR code can hide a URL. Check the decoded address before opening it.']
+];
+var day=Math.floor(new Date().setHours(0,0,0,0)/86400000),tip=tips[((day%tips.length)+tips.length)%tips.length];
+$('daily-tip-title').textContent=tip[0];$('daily-tip-text').textContent=tip[1];$('daily-tip-date').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}).toUpperCase();
+
+/* QR image decoding: keep the main scanner independent of optional QR libraries.
+   Use createImageBitmap where supported, then fall back to a regular Image element. */
+$('decode-qr').addEventListener('click',async function(){
+  var file=$('qr-file').files&&$('qr-file').files[0],status=$('qr-status');
+  if(!file){status.textContent='Choose a QR-code image first.';return}
+  if(!file.type||file.type.indexOf('image/')!==0||file.size>5*1024*1024){status.textContent='Choose an image file smaller than 5 MB.';return}
+  status.textContent='Reading the QR image locally…';
+  var objectUrl='';
+  try{
+    var canvas=document.createElement('canvas'),source=null,width=0,height=0,bitmap=null;
+    if(typeof window.createImageBitmap==='function'){
+      try{bitmap=await window.createImageBitmap(file);source=bitmap;width=bitmap.width;height=bitmap.height}catch(ignore){bitmap=null}
+    }
+    if(!source){
+      objectUrl=URL.createObjectURL(file);
+      source=await new Promise(function(resolve,reject){var image=new Image();image.onload=function(){resolve(image)};image.onerror=function(){reject(new Error('image-load'))};image.src=objectUrl});
+      width=source.naturalWidth;height=source.naturalHeight;
+    }
+    var scale=Math.min(1,1200/Math.max(width,height));
+    canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
+    var ctx=canvas.getContext('2d',{willReadFrequently:true});
+    if(!ctx)throw new Error('canvas-unavailable');
+    ctx.drawImage(source,0,0,canvas.width,canvas.height);
+    if(bitmap&&typeof bitmap.close==='function')bitmap.close();
+    if(objectUrl)URL.revokeObjectURL(objectUrl);
+    var value='';
+    if(typeof window.BarcodeDetector==='function'){
+      try{var detector=new window.BarcodeDetector({formats:['qr_code']});var found=await detector.detect(canvas);if(found&&found.length)value=found[0].rawValue||''}catch(ignore){}
+    }
+    if(!value&&typeof window.jsQR==='function'){
+      var imageData=ctx.getImageData(0,0,canvas.width,canvas.height),decoded=window.jsQR(imageData.data,imageData.width,imageData.height,{inversionAttempts:'attemptBoth'});
+      if(decoded)value=decoded.data;
+    }
+    if(value){$('qr-url').value=value;status.textContent='QR code decoded. The destination has not been opened. Select “Analyze this URL” to inspect it.'}
+    else if(typeof window.BarcodeDetector!=='function'&&typeof window.jsQR!=='function')status.textContent='QR decoding is unavailable in this browser right now. Check your internet connection or paste the destination URL below.';
+    else status.textContent='No QR code could be read. Try a clearer, well-lit image or paste the QR destination URL into the field below.';
+  }catch(e){
+    if(objectUrl)URL.revokeObjectURL(objectUrl);
+    status.textContent='This browser could not read that image. Try another image or paste the QR destination URL manually.';
+  }
+});
+$('analyze-qr-url').addEventListener('click',function(){var value=$('qr-url').value.trim();if(!value){$('qr-status').textContent='Decode a QR image or paste its destination URL first.';return}input.value=value;runScan(value)});
+
+/* Rotating defensive-awareness quiz: fresh questions after every completed set. */
+var quizBank=[
+ {id:'domain-root',question:'Which part of this address identifies the actual registered domain?',options:[{value:'a',text:'accounts.google.com'},{value:'b',text:'google.com'},{value:'c',text:'accounts'}],answer:'b',why:'The registered domain is google.com. “accounts” is a subdomain.'},
+ {id:'https-myth',question:'What does HTTPS tell you about a website?',options:[{value:'a',text:'The connection is encrypted'},{value:'b',text:'The site has been approved by Google'},{value:'c',text:'The website cannot be a scam'}],answer:'a',why:'HTTPS encrypts the connection, but dishonest websites can use HTTPS too.'},
+ {id:'urgent-bank',question:'An unexpected message says your bank account will close unless you sign in now. What is the safest response?',options:[{value:'a',text:'Use the link in the message'},{value:'b',text:'Reply with your customer ID to confirm'},{value:'c',text:'Open the bank app or type its known address yourself'}],answer:'c',why:'Use a trusted route you already know instead of the unexpected link.'},
+ {id:'at-symbol',question:'In `https://trusted.example@unknown.example/login`, which hostname does the browser use?',options:[{value:'a',text:'trusted.example'},{value:'b',text:'unknown.example'},{value:'c',text:'Both domains together'}],answer:'b',why:'Everything before the @ is user-info; the hostname is the part after it.'},
+ {id:'short-link',question:'Why should you be careful with an unfamiliar shortened URL?',options:[{value:'a',text:'It hides the final destination'},{value:'b',text:'It always installs an app'},{value:'c',text:'It disables HTTPS'}],answer:'a',why:'A short link conceals the destination until it is expanded or otherwise checked.'},
+ {id:'qr-preview',question:'You receive a QR code on an unexpected flyer. What should you do before opening its destination?',options:[{value:'a',text:'Scan and open immediately'},{value:'b',text:'Check the decoded URL first'},{value:'c',text:'Share the QR image publicly'}],answer:'b',why:'A QR image can conceal a destination. Inspect the decoded URL before deciding what to do.'},
+ {id:'otp',question:'Someone claiming to be support asks you to tell them a one-time password. What should you do?',options:[{value:'a',text:'Share it after checking their profile'},{value:'b',text:'Share only the first few digits'},{value:'c',text:'Do not share it'}],answer:'c',why:'One-time passwords and sign-in codes should not be shared with another person.'},
+ {id:'subdomain',question:'Which hostname is actually under `example.com`?',options:[{value:'a',text:'example.com.account-check.test'},{value:'b',text:'account.example.com'},{value:'c',text:'example-login.test'}],answer:'b',why:'A subdomain of example.com ends with .example.com; the other two belong to different domains.'},
+ {id:'punycode',question:'What is one reason a browser may show a hostname beginning with `xn--`?',options:[{value:'a',text:'It is an encoded internationalized domain name'},{value:'b',text:'It guarantees a government website'},{value:'c',text:'It means the site uses HTTPS'}],answer:'a',why:'The xn-- prefix is used by Punycode for internationalized domain names. It can be legitimate, but look-alike characters deserve care.'},
+ {id:'download',question:'An unexpected message links to an APK file. What is the safer choice?',options:[{value:'a',text:'Install it to see what it does'},{value:'b',text:'Avoid downloading it and verify with the sender through another channel'},{value:'c',text:'Forward it to friends for a second opinion'}],answer:'b',why:'Unrequested app files can be unsafe. Verify independently and do not install unexpected downloads.'},
+ {id:'password-reset',question:'You think you entered your password on a fake sign-in page. What should you do first?',options:[{value:'a',text:'Change it through the real service and review account security'},{value:'b',text:'Keep using the same password until an alert appears'},{value:'c',text:'Send the password to support'}],answer:'a',why:'Change the password using the official app or site, and enable multi-factor authentication where available.'},
+ {id:'sender-trust',question:'A link arrives from a friend you know, but the message is unusual. Which statement is safest?',options:[{value:'a',text:'Known senders cannot send phishing links'},{value:'b',text:'The sender account could be compromised'},{value:'c',text:'The link is safe if it contains your name'}],answer:'b',why:'A familiar account may be compromised. Confirm unusual requests with the person through another channel.'},
+ {id:'port',question:'A website URL uses port 8080. What does that indicate?',options:[{value:'a',text:'It is definitely malicious'},{value:'b',text:'It is a non-standard port that deserves context'},{value:'c',text:'It is automatically a secure banking site'}],answer:'b',why:'Port 8080 is less common for ordinary public websites, but the port alone does not prove maliciousness.'},
+ {id:'lookalike',question:'Which detail is most important when checking a brand-related URL?',options:[{value:'a',text:'The brand word appears somewhere in the address'},{value:'b',text:'The page has the brand logo'},{value:'c',text:'The hostname matches the brand’s independently known official domain'}],answer:'c',why:'Brand words and logos can be copied. Check the actual hostname against a trusted official address.'},
+ {id:'autofill',question:'Your password manager does not offer to fill your saved login on a page that looks familiar. What is a sensible response?',options:[{value:'a',text:'Pause and verify the exact domain'},{value:'b',text:'Paste the password anyway'},{value:'c',text:'Disable password-manager checks'}],answer:'a',why:'A domain mismatch can be a useful warning. Verify the address rather than overriding the warning.'},
+ {id:'redirect',question:'Why can a chain of redirects make a link harder to assess?',options:[{value:'a',text:'The final destination may differ from the first visible address'},{value:'b',text:'Redirects always remove the website’s domain'},{value:'c',text:'Redirects guarantee that a page is legitimate'}],answer:'a',why:'A link can forward through multiple addresses. Do not assume the first visible URL is the final destination.'},
+ {id:'browser-warning',question:'Your browser displays a deceptive-site warning. What is the best next step?',options:[{value:'a',text:'Ignore it if the page looks professional'},{value:'b',text:'Stop and leave the page'},{value:'c',text:'Try another browser to bypass it'}],answer:'b',why:'Do not bypass browser security warnings. Close the page and verify the link independently.'},
+ {id:'public-wifi',question:'Why should you avoid entering sensitive information on an unexpected website even when using public Wi-Fi with HTTPS?',options:[{value:'a',text:'HTTPS proves the site owner is genuine'},{value:'b',text:'The main remaining question is whether the destination itself is trustworthy'},{value:'c',text:'Public Wi-Fi changes every domain into HTTP'}],answer:'b',why:'HTTPS protects data in transit, but it cannot establish that the website itself is legitimate.'}
+];
+var quizSetSize=3,quizDeck=[],currentQuizSet=[],lastQuizIds=[],quizRound=0,quizCompleted=false;
+function shuffleItems(items){var copy=items.slice();for(var i=copy.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),tmp=copy[i];copy[i]=copy[j];copy[j]=tmp}return copy}
+function refillQuizDeck(){
+  /* Keep the just-finished set at the back of the refreshed deck so the next
+     set is always new, while every item remains in the next full cycle. */
+  var previous=lastQuizIds.slice();
+  var recent=quizBank.filter(function(item){return previous.indexOf(item.id)!==-1});
+  var fresh=quizBank.filter(function(item){return previous.indexOf(item.id)===-1});
+  quizDeck=shuffleItems(fresh).concat(shuffleItems(recent));
+}
+function renderQuizSet(){
+  var host=$('quiz-questions');
+  host.innerHTML=currentQuizSet.map(function(item,index){
+    var options=shuffleItems(item.options);
+    return '<div class="quiz-question" data-question="'+index+'" data-question-id="'+escapeHTML(item.id)+'"><h3>'+(index+1)+'. '+escapeHTML(item.question)+'</h3>'+options.map(function(option){return '<label><input type="radio" name="quiz-'+index+'" value="'+escapeHTML(option.value)+'"> <span>'+escapeHTML(option.text)+'</span></label>'}).join('')+'<p class="quiz-feedback" aria-live="polite"></p></div>';
+  }).join('');
+  $('quiz-round-title').textContent='Question set '+quizRound;
+  $('quiz-round-description').textContent='Three fresh questions selected from the PhishGuard awareness bank.';
+  $('quiz-progress').textContent=quizBank.length+' questions in bank';
+  $('quiz-score').textContent='';
+  $('quiz-round-note').textContent='Answer all three questions to finish this set. A fresh set unlocks after you check your answers.';
+  $('check-quiz').disabled=false;
+  $('reset-quiz').disabled=true;
+  quizCompleted=false;
+}
+function nextQuizSet(){
+  if(quizDeck.length<quizSetSize)refillQuizDeck();
+  currentQuizSet=quizDeck.splice(0,quizSetSize);
+  if(currentQuizSet.length<quizSetSize){
+    refillQuizDeck();
+    currentQuizSet=currentQuizSet.concat(quizDeck.splice(0,quizSetSize-currentQuizSet.length));
+  }
+  lastQuizIds=currentQuizSet.map(function(item){return item.id});
+  quizRound++;
+  renderQuizSet();
+}
+$('check-quiz').addEventListener('click',function(){
+  if(quizCompleted)return;
+  var selectedValues=[],incomplete=false;
+  currentQuizSet.forEach(function(item,index){
+    var q=document.querySelector('.quiz-question[data-question="'+index+'"]');
+    var selected=q.querySelector('input:checked');
+    if(!selected){incomplete=true;return}
+    selectedValues[index]=selected.value;
+  });
+  if(incomplete){$('quiz-round-note').textContent='Please answer all three questions before finishing this set.';return}
+  var score=0;
+  currentQuizSet.forEach(function(item,index){
+    var q=document.querySelector('.quiz-question[data-question="'+index+'"]');
+    var feedback=q.querySelector('.quiz-feedback');
+    var correct=selectedValues[index]===item.answer;
+    if(correct)score++;
+    feedback.className='quiz-feedback '+(correct?'correct':'incorrect');
+    feedback.textContent=(correct?'Correct. ':'Not quite. ')+item.why;
+  });
+  quizCompleted=true;
+  $('check-quiz').disabled=true;
+  $('reset-quiz').disabled=false;
+  $('reset-quiz').textContent='Start a fresh set';
+  $('quiz-score').textContent='Your score: '+score+' / '+currentQuizSet.length;
+  $('quiz-round-note').textContent='Set complete. Your next set will contain different questions.';
+});
+$('reset-quiz').addEventListener('click',function(){if(!quizCompleted)return;nextQuizSet()});
+nextQuizSet();
+})();
+</script>
+</body>
+</html>
