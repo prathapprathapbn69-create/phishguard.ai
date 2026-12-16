@@ -485,6 +485,17 @@ h1 em{
 .plain-input{width:100%;margin:7px 0 12px;padding:12px 13px;border:1px solid var(--line-strong);border-radius:10px;background:var(--panel-solid);color:var(--text);font:13px 'DM Sans',sans-serif;outline:none}
 .plain-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--glow)}
 .inline-status{margin:10px 0 12px;min-height:20px}
+.camera-actions{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}
+.camera-actions .small-action{flex:1 1 140px}
+.qr-camera-wrap{margin:12px 0;padding:10px;border:1px solid var(--line-strong);border-radius:14px;background:var(--bg-2)}
+.qr-camera-wrap[hidden]{display:none}
+#qr-camera{display:block;width:100%;max-height:420px;aspect-ratio:4/3;object-fit:cover;background:#02040c;border-radius:10px}
+.camera-note{margin-top:8px;font-size:12px!important;color:var(--faint)!important}
+@media (max-width:600px){
+  .camera-actions{display:grid;grid-template-columns:1fr 1fr}
+  .camera-actions .small-action{width:100%;min-width:0;padding:11px 8px}
+  #qr-camera{max-height: min(62vh,420px);aspect-ratio:3/4;object-fit:cover}
+}
 .tip-panel{position:relative;overflow:hidden;min-height:300px;background:linear-gradient(145deg,rgba(77,214,164,.09),rgba(88,182,255,.07)),var(--panel)}
 .tip-symbol{font-size:40px;color:var(--accent);margin:18px 0 4px;text-shadow:0 0 24px var(--glow)}
 .tip-date{display:inline-block;margin-top:18px;color:var(--faint);font:600 10px 'Space Grotesk',sans-serif;letter-spacing:1.4px}
@@ -669,7 +680,7 @@ button,a,input{touch-action:manipulation}
       <svg class="theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5a8.6 8.6 0 1 0 12 12Z"/></svg>
       <span class="theme-toggle-label">Light mode</span>
     </button>
-    <a class="github-link" href="#scanner-panel" aria-label="Go to the URL scanner">Try scanner <span aria-hidden="true">↗</span></a>
+    <a class="github-link" href="#qr-checker" aria-label="Open the QR camera scanner">Try scanner <span aria-hidden="true">↗</span></a>
   </header>
 
   <main>
@@ -886,9 +897,17 @@ button,a,input{touch-action:manipulation}
       <div class="tools-grid">
         <article class="feature-panel qr-panel" id="qr-checker">
           <span class="section-kicker">QR LINK CHECKER</span>
-          <h3>Check a QR code destination</h3>
-          <p>Select a QR-code image. PhishGuard will try to read its URL and analyze the address without visiting it.</p>
-          <label class="upload-label" for="qr-file">Choose QR image</label>
+          <h3>Scan a QR code with your camera</h3>
+          <p>Open your phone's rear camera or a computer webcam. PhishGuard reads the QR destination locally and never opens the link.</p>
+          <div class="camera-actions">
+            <button type="button" class="small-action primary-action" id="start-qr-camera">Open camera</button>
+            <button type="button" class="small-action" id="stop-qr-camera" disabled>Stop camera</button>
+          </div>
+          <div class="qr-camera-wrap" id="qr-camera-wrap" hidden>
+            <video id="qr-camera" autoplay muted playsinline aria-label="Live camera preview for QR scanning"></video>
+            <p class="camera-note">Point the camera at a QR code. The decoded address will appear below. Your camera is not recorded or uploaded.</p>
+          </div>
+          <label class="upload-label" for="qr-file">Or choose a QR image instead</label>
           <input type="file" id="qr-file" accept="image/*">
           <button type="button" class="small-action primary-action" id="decode-qr">Read QR code</button>
           <p id="qr-status" class="inline-status" aria-live="polite">Image processing happens in your browser. No image is uploaded.</p>
@@ -978,8 +997,7 @@ var toggle=$('theme-toggle');
 function applyTheme(t){
   document.documentElement.setAttribute('data-theme',t);
   toggle.setAttribute('aria-pressed',t==='light');
-  toggle.setAttribute('aria-label',t==='light'?'Switch to dark theme':'Switch to light theme');
-  toggle.querySelector('.theme-toggle-label').textContent=t==='light'?'Dark mode':'Light mode';
+  toggle.setAttribute('aria-label',t==='light'?'Switch to dark theme':'Switch to light theme');  toggle.querySelector('.theme-toggle-label').textContent=t==='light'?'Dark mode':'Light mode';
   try{localStorage.setItem('pg-theme',t)}catch(e){}
 }
 applyTheme((function(){try{return localStorage.getItem('pg-theme')||'dark'}catch(e){return 'dark'}})());
@@ -997,7 +1015,8 @@ var KNOWN_BRANDS=[
  {brand:'Microsoft',domains:['microsoft.com','live.com','office.com','outlook.com'],official:'https://www.microsoft.com'},
  {brand:'Amazon',domains:['amazon.com','amazon.in'],official:'https://www.amazon.in'},
  {brand:'Facebook',domains:['facebook.com','fb.com'],official:'https://www.facebook.com'},
- {brand:'Instagram',domains:['instagram.com'],official:'https://www.instagram.com'}, {brand:'WhatsApp',domains:['whatsapp.com'],official:'https://www.whatsapp.com'},
+ {brand:'Instagram',domains:['instagram.com'],official:'https://www.instagram.com'},
+ {brand:'WhatsApp',domains:['whatsapp.com'],official:'https://www.whatsapp.com'},
  {brand:'PayPal',domains:['paypal.com'],official:'https://www.paypal.com'},
  {brand:'Netflix',domains:['netflix.com'],official:'https://www.netflix.com'},
  {brand:'SBI / State Bank of India',domains:['sbi.co.in','onlinesbi.sbi'],official:'https://www.onlinesbi.sbi'},
@@ -1110,7 +1129,12 @@ function runScan(raw){
 }
 form.addEventListener('submit',function(e){e.preventDefault();var ok=runScan(input.value);if(ok){input.blur();}});
 document.querySelectorAll('.example-link').forEach(function(b){b.addEventListener('click',function(){input.value=b.dataset.example;input.focus()})});
-var scanCta=document.querySelector('.github-link');if(scanCta){scanCta.addEventListener('click',function(){var panel=$('scanner-panel');if(panel){setTimeout(function(){panel.scrollIntoView({behavior:'smooth',block:'start'});},0)}})}
+var scanCta=document.querySelector('.github-link');if(scanCta){scanCta.addEventListener('click',function(e){
+  e.preventDefault();
+  var panel=$('qr-checker');
+  if(panel){panel.scrollIntoView({behavior:'smooth',block:'start'});}
+  startQrCamera();
+})}
 $('download-report').addEventListener('click',function(){
   if(!lastReport)return;var txt='PHISHGUARD.AI URL ANALYSIS REPORT\n================================\nURL: '+lastReport.url+'\nRisk score: '+lastReport.score+' / 100\nVerdict: '+lastReport.verdict+'\n\nDETECTED INDICATORS\n-------------------\n'+lastReport.signals.map(function(s){return '- '+s.title+': '+s.text}).join('\n')+'\n\nAWARENESS COACH\n---------------\n'+lastReport.coach.description+'\n'+lastReport.coach.tip+'\n\nLIMITATION: local URL-pattern heuristics only. This report does not verify live reputation or guarantee safety.\n';
   var blob=new Blob([txt],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='phishguard-report.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000);
@@ -1133,6 +1157,129 @@ var tips=[
 ];
 var day=Math.floor(new Date().setHours(0,0,0,0)/86400000),tip=tips[((day%tips.length)+tips.length)%tips.length];
 $('daily-tip-title').textContent=tip[0];$('daily-tip-text').textContent=tip[1];$('daily-tip-date').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}).toUpperCase();
+
+
+/* Live QR camera scanner.
+   Camera access starts only after a user gesture and remains entirely in-browser. */
+var qrCameraStream=null,qrCameraActive=false,qrCameraBusy=false,qrCameraTimer=null;
+var qrVideo=$('qr-camera'),qrCameraWrap=$('qr-camera-wrap'),qrCanvas=document.createElement('canvas');
+var qrCanvasContext=qrCanvas.getContext('2d',{willReadFrequently:true});
+var qrDetector=null,qrJsQrPromise=null;
+function setQrCameraStatus(message){$('qr-status').textContent=message;}
+function stopQrCamera(silent){
+  qrCameraActive=false;
+  if(qrCameraTimer){clearTimeout(qrCameraTimer);qrCameraTimer=null;}
+  if(qrCameraStream){qrCameraStream.getTracks().forEach(function(track){track.stop();});qrCameraStream=null;}
+  if(qrVideo){try{qrVideo.pause();}catch(ignore){} qrVideo.srcObject=null;}
+  if(qrCameraWrap)qrCameraWrap.hidden=true;
+  $('start-qr-camera').disabled=false;
+  $('stop-qr-camera').disabled=true;
+  if(!silent)setQrCameraStatus('Camera stopped. Open the camera to scan another QR code.');
+}
+function loadQrFallback(){
+  if(typeof window.jsQR==='function')return Promise.resolve(true);
+  if(qrJsQrPromise)return qrJsQrPromise;
+  qrJsQrPromise=new Promise(function(resolve){
+    var script=document.createElement('script');
+    script.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+    script.onload=function(){resolve(typeof window.jsQR==='function');};
+    script.onerror=function(){resolve(false);};
+    document.head.appendChild(script);
+  });
+  return qrJsQrPromise;
+}
+function handleCameraQr(value){
+  if(!value||!qrCameraActive)return;
+  $('qr-url').value=value;
+  stopQrCamera(true);
+  setQrCameraStatus('QR code detected. The destination has not been opened. Select “Analyze this URL” to check it.');
+}
+async function scanCameraFrame(){
+  if(!qrCameraActive||qrCameraBusy)return;
+  if(!qrVideo||qrVideo.readyState<2||!qrVideo.videoWidth){
+    qrCameraTimer=setTimeout(scanCameraFrame,180);
+    return;
+  }
+  qrCameraBusy=true;
+  try{
+    var value='';
+    if(qrDetector){
+      try{
+        var detections=await qrDetector.detect(qrVideo);
+        if(detections&&detections.length)value=detections[0].rawValue||'';
+      }catch(ignore){}
+    }
+    if(!value&&typeof window.jsQR==='function'&&qrCanvasContext){
+      var sourceWidth=qrVideo.videoWidth,sourceHeight=qrVideo.videoHeight;
+      var scale=Math.min(1,900/Math.max(sourceWidth,sourceHeight));
+      qrCanvas.width=Math.max(1,Math.round(sourceWidth*scale));
+      qrCanvas.height=Math.max(1,Math.round(sourceHeight*scale));
+      qrCanvasContext.drawImage(qrVideo,0,0,qrCanvas.width,qrCanvas.height);
+      var frame=qrCanvasContext.getImageData(0,0,qrCanvas.width,qrCanvas.height);
+      var decoded=window.jsQR(frame.data,frame.width,frame.height,{inversionAttempts:'attemptBoth'});
+      if(decoded)value=decoded.data;
+    }
+    if(value)handleCameraQr(value);
+  }catch(ignore){
+    /* Keep the live preview running; a later frame may decode successfully. */
+  }finally{
+    qrCameraBusy=false;
+    if(qrCameraActive)qrCameraTimer=setTimeout(scanCameraFrame,160);
+  }
+}
+async function startQrCamera(){
+  var status=$('qr-status');
+  if(qrCameraActive)return;
+  if(!navigator.mediaDevices||typeof navigator.mediaDevices.getUserMedia!=='function'){
+    setQrCameraStatus('Camera access is not available here. Open this website over HTTPS (or localhost) in a browser that supports camera access, or choose a QR image below.');
+    return;
+  }
+  stopQrCamera(true);
+  setQrCameraStatus('Requesting camera permission…');
+  try{
+    var constraints={audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}};
+    try{
+      qrCameraStream=await navigator.mediaDevices.getUserMedia(constraints);
+    }catch(firstError){
+      if(firstError&&['NotAllowedError','PermissionDeniedError','SecurityError'].indexOf(firstError.name)!==-1)throw firstError;
+      qrCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:true});
+    }
+    qrVideo.srcObject=qrCameraStream;
+    qrVideo.muted=true;
+    qrVideo.setAttribute('playsinline','');
+    qrCameraWrap.hidden=false;
+    await qrVideo.play();
+    qrCameraActive=true;
+    $('start-qr-camera').disabled=true;
+    $('stop-qr-camera').disabled=false;
+    qrDetector=null;
+    if(typeof window.BarcodeDetector==='function'){
+      try{qrDetector=new window.BarcodeDetector({formats:['qr_code']});}catch(ignore){}
+    }
+    if(!qrDetector&&typeof window.jsQR!=='function')await loadQrFallback();
+    if(!qrDetector&&typeof window.jsQR!=='function'){
+      setQrCameraStatus('Camera is open, but this browser could not load its QR decoder. Check your internet connection or use “Choose a QR image” below.');
+    }else{
+      setQrCameraStatus('Camera is on. Hold a QR code steady inside the camera view.');
+      scanCameraFrame();
+    }
+  }catch(error){
+    stopQrCamera(true);
+    if(error&&['NotAllowedError','PermissionDeniedError','SecurityError'].indexOf(error.name)!==-1){
+      setQrCameraStatus('Camera permission was blocked. Allow camera access for this site in your browser settings, then tap “Open camera” again.');
+    }else if(error&&error.name==='NotFoundError'){
+      setQrCameraStatus('No camera was found on this device. Connect a webcam or choose a QR image below.');
+    }else if(error&&error.name==='NotReadableError'){
+      setQrCameraStatus('The camera may already be in use by another app. Close other camera apps and try again.');
+    }else{
+      setQrCameraStatus('Could not start the camera. Check your browser camera permission and try again, or choose a QR image below.');
+    }
+  }
+}
+$('start-qr-camera').addEventListener('click',startQrCamera);
+$('stop-qr-camera').addEventListener('click',function(){stopQrCamera(false);});
+document.addEventListener('visibilitychange',function(){if(document.hidden&&qrCameraActive)stopQrCamera(true);});
+window.addEventListener('pagehide',function(){if(qrCameraActive)stopQrCamera(true);});
 
 /* QR image decoding: keep the main scanner independent of optional QR libraries.
    Use createImageBitmap where supported, then fall back to a regular Image element. */
@@ -1175,7 +1322,7 @@ $('decode-qr').addEventListener('click',async function(){
     status.textContent='This browser could not read that image. Try another image or paste the QR destination URL manually.';
   }
 });
-$('analyze-qr-url').addEventListener('click',function(){var value=$('qr-url').value.trim();if(!value){$('qr-status').textContent='Decode a QR image or paste its destination URL first.';return}input.value=value;runScan(value)});
+$('analyze-qr-url').addEventListener('click',function(){stopQrCamera(true);var value=$('qr-url').value.trim();if(!value){$('qr-status').textContent='Decode a QR image or paste its destination URL first.';return}input.value=value;runScan(value)});
 
 /* Rotating defensive-awareness quiz: fresh questions after every completed set. */
 var quizBank=[
